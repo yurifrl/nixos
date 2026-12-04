@@ -1,4 +1,10 @@
-# Cloudflare Tunnel for the workstation's *.syscd.space dev apps.
+# Cloudflare Tunnel for the workstation's dev apps.
+#
+# NO HOSTS RIGHT NOW: the ingress is empty and every request gets a 404.
+# The tunnel used to front herdr / board-games / tilt / incidents-admin on
+# *.syscd.space. That domain was repurposed as the cluster's tailnet-only
+# domain (it replaced the lapsed .tech one), so those hosts were removed until
+# the workstation apps get a new home.
 #
 # The connector runs HERE, on the VM, next to the apps it fronts, and dials
 # them over loopback. This is the same host-level pattern as
@@ -8,12 +14,8 @@
 # to cluster health (a single NotReady node took the whole path down).
 #
 # Tunnel: syscd-apps (dedicated, isolated from the nixos-1 *.syscd.live SPOF).
-# DNS: *.syscd.space CNAME -> <tunnelId>.cfargotunnel.com, managed declaratively
-#      by external-dns (home-systems k8s/charts/dns-records). Any hostname the
-#      ingress below knows is served; everything else gets a 404.
-#
-# To expose another local app: add one `"<app>.syscd.space" = "http://localhost:<port>";`
-# line to the ingress. No new tunnel, no new DNS (the wildcard already resolves).
+# DNS: none. A host needs a proxied CNAME -> <tunnelId>.cfargotunnel.com and a
+#      matching entry in the ingress below.
 #
 # Credentials: /etc/cloudflared/tunnel.json is seeded from 1Password
 # (workstation item, CLOUDFLARED_TUNNEL_JSON field) by the box's provisioning,
@@ -40,17 +42,7 @@ in
     enable = true;
     tunnels.${tunnelId} = {
       inherit credentialsFile;
-      ingress = {
-        "board-games.syscd.space" = "http://localhost:8080";
-        # herdr remote access. herdr-phone (external mode) serves the origin on
-        # loopback and re-validates the Cloudflare Access JWT this connector
-        # passes through; see modules/workstation/herdr-phone.nix.
-        "herdr.syscd.space" = "http://localhost:8787";
-        # Tilt UI (kubernetes dev dashboard).
-        "tilt.syscd.space" = "http://localhost:10350";
-        # incidents-admin dev server (bun run dev; see ~/Workdir/Nsx/incidents-admin).
-        "incidents-admin.syscd.space" = "http://localhost:3004";
-      };
+      ingress = { };
       default = "http_status:404";
     };
   };

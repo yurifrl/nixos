@@ -6,7 +6,7 @@ Complete guide to deploy both Gatus and Foundry VTT from scratch.
 
 - [ ] Foundry VTT license purchased from https://foundryvtt.com
 - [ ] DigitalOcean account with API token
-- [ ] Cloudflare account with domains (syscd.live, syscd.tech)
+- [ ] Cloudflare account with domains (syscd.live, syscd.space)
 - [ ] Tailscale account configured
 - [ ] 1Password CLI installed and authenticated (`op signin`)
 - [ ] This repository cloned locally

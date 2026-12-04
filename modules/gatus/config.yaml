@@ -42,7 +42,7 @@ endpoints:
 
   - name: Alertmanager
     group: Tech
-    url: https://alertmanager.syscd.tech/-/healthy
+    url: https://alertmanager.syscd.space/-/healthy
     interval: 10s
     conditions:
       - "[STATUS] == 200"
@@ -53,8 +53,8 @@ endpoints:
 
   - name: Home Assistant
     group: Tech
-    url: https://ha.syscd.tech
-    # url: https://ha.syscd.tech/manifest.json
+    url: https://ha.syscd.space
+    # url: https://ha.syscd.space/manifest.json
     interval: 10s
     conditions:
       - "[STATUS] == 200"
@@ -65,7 +65,7 @@ endpoints:
 
   - name: Prometheus
     group: Tech
-    url: https://prometheus.syscd.tech/-/healthy
+    url: https://prometheus.syscd.space/-/healthy
     interval: 10s
     conditions:
       - "[STATUS] == 200"
@@ -80,7 +80,7 @@ endpoints:
   # the in-cluster disk alert is evaluated by vmalert against vmsingle itself. An
   # external freshness query catches it: count(up) returns a non-empty result
   # only while fresh samples land; a read-only / dead vmsingle returns
-  # "result":[]. Uses syscd.live (Cloudflare Access) because syscd.tech does not
+  # "result":[]. Uses syscd.live (Cloudflare Access) because syscd.space does not
   # resolve for tailnet nodes (bind9 only serves syscd.dev).
   # See .agents/postmortems/2026-07-11-vmsingle-storage-readonly.
   - name: VictoriaMetrics Ingestion
@@ -100,7 +100,7 @@ endpoints:
 
   - name: zigbee2mqtt
     group: Tech
-    url: https://zigbee2mqtt.syscd.tech
+    url: https://zigbee2mqtt.syscd.space
     interval: 10s
     conditions:
       - "[STATUS] == 200"
@@ -216,7 +216,7 @@ endpoints:
 
   - name: Httpbin Via Tailscale
     group: Httpbin
-    url: https://httpbin.syscd.tech/status/200
+    url: https://httpbin.syscd.space/status/200
     interval: 10s
     conditions:
       - "[STATUS] == 200"

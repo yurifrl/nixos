@@ -15,15 +15,12 @@
 
   networking.hostName = "workstation";
 
-  # herdr remote access: headless herdr server + herdr-phone relay (external
-  # front-door mode). The relay serves 127.0.0.1:8787 and validates the
-  # Cloudflare Access JWT; the on-box syscd-apps cloudflared forwards
-  # herdr.syscd.space -> http://127.0.0.1:8787. The audience is the AUD of the
-  # dedicated herdr.syscd.space Cloudflare Access app (cloudflare-access chart,
-  # application `herdr`), which overrides the *.syscd.space wildcard for this
-  # host and gives herdr-phone a stable AUD of its own.
+  # Headless herdr server. The herdr-phone relay stays INACTIVE: it only starts
+  # when services.herdrPhone.audience is set, and its public host
+  # (herdr.syscd.space behind Cloudflare Access) was removed when syscd.space
+  # became the cluster's tailnet-only domain. To bring it back: give it a new
+  # public host + Cloudflare Access app, then set publicUrl and audience here.
   services.herdrPhone.enable = true;
-  services.herdrPhone.audience = "6e763fdf5f78fa75926de0507d736edd0f27ebe560aac24b66b6ce198843e8ef";
 
   # Like a DigitalOcean droplet: allow username + password SSH login, in addition
   # to key-based and Tailscale SSH. The box is only reachable over the LAN and the
