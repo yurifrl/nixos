@@ -14,7 +14,12 @@
   environment.systemPackages = [
     pkgs.claude-code
     pkgs.omp
-    pkgs.cly
+    # cly's flake declares a stale vendorHash at the rev locked here, so its
+    # Go modules fail the hash check; this is the hash Nix computes for them.
+    # Drop the override once github:yurifrl/cly fixes its vendorHash.
+    (pkgs.cly.overrideAttrs {
+      vendorHash = "sha256-u3yM4BSyEHR+ry6mW1mwnoJYqfnvK4thaQsiomeKYwY=";
+    })
     pkgs.herdr
     (pkgs.callPackage ../../packages/tern { })
   ];
