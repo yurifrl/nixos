@@ -6,7 +6,7 @@
 -- https://github.com/hyprwm/Hyprland/blob/main/example/hyprland.lua
 -- Options: https://wiki.hypr.land/configuring/
 --
--- No autostart here: the bar, idle daemon, polkit agent and applets are
+-- No autostart here: the bar, idle daemon, and polkit agent are
 -- systemd user services (see modules/t480/desktop.nix).
 
 hl.monitor({
@@ -142,6 +142,7 @@ hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(terminal .. " -e impala")) -- Wi-Fi picker
 
 -- Screenshot a region to the clipboard.
 hl.bind("Print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy'))

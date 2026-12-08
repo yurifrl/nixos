@@ -16,6 +16,8 @@ in
   imports = [
     ./hardware.nix
     ./desktop.nix
+    ./wifi.nix
+    ./dev.nix
     ./user.nix
   ];
 

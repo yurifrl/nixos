@@ -40,7 +40,7 @@ let
       fi
 
       if ! curl -fsS --max-time 10 -o /dev/null https://cache.nixos.org/nix-cache-info; then
-        echo "No internet. Plug in ethernet, or join Wi-Fi with: nmtui"
+        echo "No internet. Plug in ethernet, or join Wi-Fi with: impala"
         exit 1
       fi
 
@@ -106,9 +106,9 @@ let
       mount --mkdir -o umask=0077 "$boot" /mnt/boot
 
       # Carry the installer's Wi-Fi networks over to the installed system.
-      if compgen -G "/etc/NetworkManager/system-connections/*" > /dev/null; then
-        install -d -m 700 /mnt/etc/NetworkManager/system-connections
-        cp -a /etc/NetworkManager/system-connections/. /mnt/etc/NetworkManager/system-connections/
+      if [ -d /var/lib/iwd ]; then
+        install -d -m 700 /mnt/var/lib/iwd
+        cp -a /var/lib/iwd/. /mnt/var/lib/iwd/
       fi
 
       nixos-install --flake ${flakeRef} --no-root-passwd
@@ -132,7 +132,10 @@ let
   };
 in
 {
-  imports = [ "${modulesPath}/installer/cd-dvd/installation-cd-minimal.nix" ];
+  imports = [
+    "${modulesPath}/installer/cd-dvd/installation-cd-minimal.nix"
+    ./wifi.nix
+  ];
 
   networking.hostName = "t480-installer";
 
@@ -146,7 +149,7 @@ in
   services.getty.helpLine = lib.mkForce ''
 
     ThinkPad T480 installer.
-      1. Wi-Fi only? Run: nmtui
+      1. Wi-Fi only? Run: impala
       2. Run: sudo install-t480
   '';
 }

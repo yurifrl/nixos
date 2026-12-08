@@ -1,8 +1,8 @@
 { lib
 , stdenv
+, fetchurl
 , autoPatchelfHook
 , webkitgtk_4_1
-, wpebackend-fdo
 , gtk3
 , glib
 , wayland
@@ -20,8 +20,13 @@ stdenv.mkDerivation {
   version = "0.9.3";
 
   # Upstream distributes via presigned URLs that expire, so the tarball is
-  # vendored. sha256: 20BUPgMWW04lK/rnsKovfwN6QrThqO/34hIdtNDHfXc=
-  src = ./Tern-0.9.3-linux-x86_64.tar.gz;
+  # vendored in this repo with Git LFS. It is fetched from GitHub's LFS media
+  # endpoint, not read as a local path: flake fetches (`github:yurifrl/nixos`)
+  # and plain CI checkouts only see the LFS pointer file.
+  src = fetchurl {
+    url = "https://media.githubusercontent.com/media/yurifrl/nixos/cf179693dc3c4ba6a904b8f135980fe5e276f6bb/packages/tern/Tern-0.9.3-linux-x86_64.tar.gz";
+    hash = "sha256-20BUPgMWW04lK/rnsKovfwN6QrThqO/34hIdtNDHfXc=";
+  };
 
   nativeBuildInputs = [ autoPatchelfHook ];
 
@@ -32,7 +37,6 @@ stdenv.mkDerivation {
     stdenv.cc.cc.lib
     libgcc
     webkitgtk_4_1
-    wpebackend-fdo
     gtk3
     glib
     wayland

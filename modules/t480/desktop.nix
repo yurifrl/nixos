@@ -2,7 +2,7 @@
 #
 # The session is uwsm-managed (what the NixOS wiki recommends): uwsm starts
 # Hyprland inside systemd's graphical-session.target, so the bar, idle daemon,
-# polkit agent and applets below are ordinary user services declared here, and
+# and polkit agent below are ordinary user services declared here, and
 # the Hyprland config has no autostart section.
 #
 # The files in ./config are system defaults under /etc/xdg. Each program reads
@@ -35,7 +35,6 @@
   # Session services, all bound to graphical-session.target.
   programs.waybar.enable = true;
   programs.hyprlock.enable = true; # also enables the hypridle service
-  programs.nm-applet.enable = true;
   # hypridle dims the screen with brightnessctl, which its unit PATH lacks.
   systemd.user.services.hypridle.path = [ pkgs.brightnessctl ];
   # Password prompts for GUI apps that ask for admin rights.
@@ -51,8 +50,6 @@
 
   hardware.graphics.enable = true;
   environment.sessionVariables.NIXOS_OZONE_WL = "1"; # native Wayland for Electron apps
-
-  networking.networkmanager.enable = true;
 
   hardware.bluetooth.enable = true;
   services.blueman.enable = true;
