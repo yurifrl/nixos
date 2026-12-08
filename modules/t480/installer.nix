@@ -34,6 +34,11 @@ let
         exec sudo "$0" "$@"
       fi
 
+      if [ ! -d /sys/firmware/efi/efivars ]; then
+        echo "Not booted in UEFI mode. Reboot, press F12 and pick the UEFI entry for the USB stick."
+        exit 1
+      fi
+
       if ! curl -fsS --max-time 10 -o /dev/null https://cache.nixos.org/nix-cache-info; then
         echo "No internet. Plug in ethernet, or join Wi-Fi with: nmtui"
         exit 1
@@ -54,6 +59,24 @@ let
         exit 1
       fi
 
+      # The installed system finds its partitions by label, so the labels must
+      # be unique across every disk in the machine.
+      for label in ${bootLabel} ${rootLabel}; do
+        for dev in $(blkid -t PARTLABEL="$label" -o device || true); do
+          case "$dev" in
+            "$disk"*) ;;
+            *)
+              echo "$dev on another disk is already labelled $label. Wipe or relabel it first."
+              exit 1
+              ;;
+          esac
+        done
+      done
+
+      # Release anything a previous, failed run left mounted or open.
+      umount -R /mnt 2>/dev/null || true
+      cryptsetup close ${luksName} 2>/dev/null || true
+
       wipefs -af "$disk"
       sgdisk --zap-all "$disk"
       sgdisk \
@@ -62,8 +85,14 @@ let
         "$disk"
       partprobe "$disk" || true
       udevadm settle
-      boot=/dev/disk/by-partlabel/${bootLabel}
-      root=/dev/disk/by-partlabel/${rootLabel}
+      # Address the new partitions through the chosen disk, in creation order.
+      mapfile -t parts < <(lsblk -lnpo NAME "$disk" | tail -n +2)
+      if [ "''${#parts[@]}" -ne 2 ]; then
+        echo "Expected 2 partitions on $disk, found ''${#parts[@]}."
+        exit 1
+      fi
+      boot="''${parts[0]}"
+      root="''${parts[1]}"
 
       echo
       echo "Choose the disk encryption passphrase (asked on every boot)."
@@ -86,7 +115,16 @@ let
 
       echo
       echo "Choose the login password for ${user}."
-      until nixos-enter --root /mnt -c "passwd ${user}"; do :; done
+      passwdCmd="/nix/var/nix/profiles/system/sw/bin/passwd ${user}"
+      for attempt in 1 2 3; do
+        if nixos-enter --root /mnt -c "$passwdCmd"; then
+          break
+        elif [ "$attempt" -eq 3 ]; then
+          echo "The system is installed, but ${user} has no password yet. Set it before rebooting:"
+          echo "  nixos-enter --root /mnt -c '$passwdCmd'"
+          exit 1
+        fi
+      done
 
       echo
       echo "Done. Run 'reboot' and pull the USB stick out."
@@ -97,10 +135,6 @@ in
   imports = [ "${modulesPath}/installer/cd-dvd/installation-cd-minimal.nix" ];
 
   networking.hostName = "t480-installer";
-
-  # Wi-Fi through NetworkManager (`nmtui`), same as the installed system.
-  networking.networkmanager.enable = true;
-  networking.wireless.enable = lib.mkForce false;
 
   nix.settings.experimental-features = [
     "nix-command"

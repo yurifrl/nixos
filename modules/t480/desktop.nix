@@ -40,7 +40,13 @@
   systemd.user.services.hypridle.path = [ pkgs.brightnessctl ];
   # Password prompts for GUI apps that ask for admin rights.
   security.polkit.enable = true;
-  systemd.packages = [ pkgs.hyprpolkitagent ];
+  # mako (notifications) is started on demand over D-Bus; with dbus-broker
+  # that goes through its systemd user unit, so both must be registered.
+  systemd.packages = [
+    pkgs.hyprpolkitagent
+    pkgs.mako
+  ];
+  services.dbus.packages = [ pkgs.mako ];
   systemd.user.services.hyprpolkitagent.wantedBy = [ "graphical-session.target" ];
 
   hardware.graphics.enable = true;
@@ -64,7 +70,7 @@
   environment.systemPackages = with pkgs; [
     kitty # terminal (Super+Q)
     wofi # launcher (Super+R)
-    mako # notifications, started on demand over D-Bus
+    mako # notifications
     libnotify
     brightnessctl # brightness keys
     playerctl # media keys

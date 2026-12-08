@@ -33,8 +33,9 @@ jobs:
             create-do-image: "false"
             versioned: "true"
           # Laptop installer ISO: small enough for a GitHub release asset, so
-          # it skips the GCS bucket. The full t480 system is built first, so a
-          # published ISO always installs a config that is known to build.
+          # it skips the GCS bucket. The full t480 system is built first, so
+          # an ISO is only published from a commit whose config builds. (The
+          # ISO itself installs whatever main is at install time.)
           - image: t480
             build-target: installerIso
             verify-target: toplevel
@@ -49,11 +50,14 @@ jobs:
       - name: Check
         id: check
         run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.image }}" =~ ^(all|${{ matrix.image }})$ ]] || git diff --name-only HEAD~1 HEAD | grep -q "${{ matrix.image }}.version"; then
-            echo "build=true" >> "$GITHUB_OUTPUT"
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            [[ "${{ inputs.image }}" =~ ^(all|${{ matrix.image }})$ ]] && build=true || build=false
+          elif git diff --name-only HEAD~1 HEAD | grep -q "${{ matrix.image }}.version"; then
+            build=true
           else
-            echo "build=false" >> "$GITHUB_OUTPUT"
+            build=false
           fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
 
       - name: Compute image metadata
         if: steps.check.outputs.build == 'true'
