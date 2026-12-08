@@ -1,0 +1,82 @@
+# Hyprland desktop for the laptop.
+#
+# The session is uwsm-managed (what the NixOS wiki recommends): uwsm starts
+# Hyprland inside systemd's graphical-session.target, so the bar, idle daemon,
+# polkit agent and applets below are ordinary user services declared here, and
+# the Hyprland config has no autostart section.
+#
+# The files in ./config are system defaults under /etc/xdg. Each program reads
+# ~/.config first, so copying a file there overrides it without a rebuild.
+# Hyprland 0.57 dropped the old hyprland.conf format: its config is Lua, based
+# on the upstream example (github.com/hyprwm/Hyprland example/hyprland.lua).
+{ pkgs, ... }:
+{
+  programs.hyprland = {
+    enable = true;
+    withUWSM = true;
+  };
+
+  # Login screen. The command is the Exec line of the hyprland-uwsm session
+  # entry that the Hyprland package ships.
+  services.greetd = {
+    enable = true;
+    useTextGreeter = true;
+    settings.default_session.command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd 'uwsm start -e -D Hyprland hyprland.desktop'";
+  };
+
+  environment.etc = {
+    "xdg/hypr/hyprland.lua".source = ./config/hyprland.lua;
+    "xdg/hypr/hypridle.conf".source = ./config/hypridle.conf;
+    "xdg/hypr/hyprlock.conf".source = ./config/hyprlock.conf;
+    "xdg/waybar/config.jsonc".source = ./config/waybar.jsonc;
+    "xdg/waybar/style.css".source = ./config/waybar.css;
+  };
+
+  # Session services, all bound to graphical-session.target.
+  programs.waybar.enable = true;
+  programs.hyprlock.enable = true; # also enables the hypridle service
+  programs.nm-applet.enable = true;
+  # hypridle dims the screen with brightnessctl, which its unit PATH lacks.
+  systemd.user.services.hypridle.path = [ pkgs.brightnessctl ];
+  # Password prompts for GUI apps that ask for admin rights.
+  security.polkit.enable = true;
+  systemd.packages = [ pkgs.hyprpolkitagent ];
+  systemd.user.services.hyprpolkitagent.wantedBy = [ "graphical-session.target" ];
+
+  hardware.graphics.enable = true;
+  environment.sessionVariables.NIXOS_OZONE_WL = "1"; # native Wayland for Electron apps
+
+  networking.networkmanager.enable = true;
+
+  hardware.bluetooth.enable = true;
+  services.blueman.enable = true;
+
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    pulse.enable = true;
+  };
+
+  programs.dconf.enable = true;
+  programs.firefox.enable = true;
+  programs.thunar.enable = true;
+
+  environment.systemPackages = with pkgs; [
+    kitty # terminal (Super+Q)
+    wofi # launcher (Super+R)
+    mako # notifications, started on demand over D-Bus
+    libnotify
+    brightnessctl # brightness keys
+    playerctl # media keys
+    pavucontrol # volume mixer (click the volume in the bar)
+    grim # screenshots (Print)
+    slurp
+    wl-clipboard
+  ];
+
+  fonts.packages = with pkgs; [
+    noto-fonts
+    noto-fonts-color-emoji
+    jetbrains-mono
+  ];
+}

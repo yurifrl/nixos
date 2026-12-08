@@ -1,0 +1,43 @@
+// Top bar for the t480: workspaces, clock, and laptop status.
+// BAT0 is the internal battery, BAT1 the removable one.
+{
+  "layer": "top",
+  "position": "top",
+  "height": 28,
+  "spacing": 4,
+  "modules-left": ["hyprland/workspaces", "hyprland/window"],
+  "modules-center": ["clock"],
+  "modules-right": ["backlight", "wireplumber", "network", "battery", "battery#ext", "tray"],
+
+  "hyprland/workspaces": { "format": "{id}", "on-click": "activate" },
+  "hyprland/window": { "max-length": 60 },
+  "clock": {
+    "format": "{:%a %d %b  %H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>"
+  },
+  "backlight": { "format": "BRI {percent}%" },
+  "wireplumber": {
+    "format": "VOL {volume}%",
+    "format-muted": "VOL muted",
+    "on-click": "/run/current-system/sw/bin/pavucontrol"
+  },
+  "network": {
+    "format-wifi": "{essid} {signalStrength}%",
+    "format-ethernet": "wired",
+    "format-disconnected": "offline",
+    "tooltip-format": "{ifname}: {ipaddr}/{cidr}"
+  },
+  "battery": {
+    "bat": "BAT0",
+    "states": { "warning": 30, "critical": 15 },
+    "format": "BAT {capacity}%",
+    "format-charging": "BAT {capacity}% +"
+  },
+  "battery#ext": {
+    "bat": "BAT1",
+    "states": { "warning": 30, "critical": 15 },
+    "format": "EXT {capacity}%",
+    "format-charging": "EXT {capacity}% +"
+  },
+  "tray": { "spacing": 8 }
+}

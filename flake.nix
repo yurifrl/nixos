@@ -9,6 +9,11 @@
     # Lutris 0.5.22 (the host's pinned nixpkgs ships 0.5.19; Lutris itself
     # demands >= 0.5.22 for the Battle.net installer flows).
     nixpkgs-lutris.url = "github:NixOS/nixpkgs/d06395a79178570d94367940dd239b9af91c9838";
+    # The t480 laptop tracks the newest nixos-unstable on its own pin, so
+    # bumping it (`nix flake update nixpkgs-t480`) never moves the servers or
+    # the workstation, which stay on the `nixpkgs` pin above.
+    nixpkgs-t480.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixos-hardware.url = "github:NixOS/nixos-hardware";
     deploy-rs.url = "github:serokell/deploy-rs";
     cly.url = "github:yurifrl/cly";
     # (go.mod requires >= 1.25.8). Letting it use its own nixos-unstable pin means
@@ -61,6 +66,20 @@
         };
         modules = [
           ./configuration-workstation.nix
+        ];
+      };
+
+      # ThinkPad T480 laptop (Hyprland), built from the `nixpkgs-t480` pin.
+      # Installer ISO build target:
+      #   nix build .#nixosConfigurations.t480.config.system.build.installerIso
+      t480 = inputs.nixpkgs-t480.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = {
+          inherit inputs;
+          nixpkgs = inputs.nixpkgs-t480;
+        };
+        modules = [
+          ./configuration-t480.nix
         ];
       };
     };

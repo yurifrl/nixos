@@ -9,6 +9,14 @@ inputs:
     description: 'system.build attribute to build (digitalOceanImage or proxmoxImage)'
     required: false
     default: 'digitalOceanImage'
+  verify-target:
+    description: 'Optional system.build attribute to build first as a gate (e.g. toplevel)'
+    required: false
+    default: ''
+  upload-gcs:
+    description: 'Whether to upload the built image to GCS'
+    required: false
+    default: 'true'
   object-name:
     description: 'GCS object basename to upload the qcow2.bz2 as'
     required: true
@@ -47,10 +55,15 @@ runs:
     - name: Build NixOS Image
       shell: bash
       run: |
+        if [ -n "${{ inputs.verify-target }}" ]; then
+          echo "Verifying ${{ inputs.image-name }} (${{ inputs.verify-target }})..."
+          nix build --no-link .#nixosConfigurations.${{ inputs.image-name }}.config.system.build.${{ inputs.verify-target }}
+        fi
         echo "Building ${{ inputs.image-name }} (${{ inputs.build-target }})..."
         nix build .#nixosConfigurations.${{ inputs.image-name }}.config.system.build.${{ inputs.build-target }}
 
     - name: Google Auth
+      if: ${{ inputs.upload-gcs == 'true' }}
       id: auth
       uses: google-github-actions/auth@v3
       with:
@@ -58,17 +71,20 @@ runs:
         service_account: "${{ env.WIF_SERVICE_ACCOUNT }}"
 
     - name: Set up gcloud CLI
+      if: ${{ inputs.upload-gcs == 'true' }}
       uses: google-github-actions/setup-gcloud@v3
       with:
         project_id: "${{ env.GCP_PROJECT_ID }}"
 
     - name: Configure gsutil
+      if: ${{ inputs.upload-gcs == 'true' }}
       shell: bash
       run: |
         echo "[GSUtil]
         parallel_composite_upload_threshold = 150M" > ~/.boto
 
     - name: Upload to GCS
+      if: ${{ inputs.upload-gcs == 'true' }}
       shell: bash
       run: |
         NIXOS_IMAGE_NAME="${{ inputs.object-name }}"
@@ -112,6 +128,7 @@ runs:
           --image-description "NixOS ${{ inputs.image-name }} image built on $(date +%Y-%m-%d)"
 
     - name: Build Summary
+      if: ${{ inputs.upload-gcs == 'true' }}
       shell: bash
       run: |
         echo "## ✅ Build Complete: ${{ inputs.image-name }}" >> $GITHUB_STEP_SUMMARY

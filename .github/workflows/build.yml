@@ -2,6 +2,12 @@ name: "🏗️ Build & Release"
 
 on:
   workflow_dispatch:
+    inputs:
+      image:
+        description: "Image to build"
+        type: choice
+        default: all
+        options: [all, gatus, foundry, workstation, t480]
 
 permissions:
   id-token: write
@@ -26,6 +32,15 @@ jobs:
             build-target: proxmoxImage
             create-do-image: "false"
             versioned: "true"
+          # Laptop installer ISO: small enough for a GitHub release asset, so
+          # it skips the GCS bucket. The full t480 system is built first, so a
+          # published ISO always installs a config that is known to build.
+          - image: t480
+            build-target: installerIso
+            verify-target: toplevel
+            upload-gcs: "false"
+            create-do-image: "false"
+            versioned: "true"
     steps:
       - uses: actions/checkout@v7
         with:
@@ -34,7 +49,7 @@ jobs:
       - name: Check
         id: check
         run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]] || git diff --name-only HEAD~1 HEAD | grep -q "${{ matrix.image }}.version"; then
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.image }}" =~ ^(all|${{ matrix.image }})$ ]] || git diff --name-only HEAD~1 HEAD | grep -q "${{ matrix.image }}.version"; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           else
             echo "build=false" >> "$GITHUB_OUTPUT"
@@ -63,6 +78,8 @@ jobs:
         with:
           image-name: ${{ matrix.image }}
           build-target: ${{ matrix.build-target }}
+          verify-target: ${{ matrix.verify-target }}
+          upload-gcs: ${{ matrix.upload-gcs || 'true' }}
           object-name: ${{ steps.meta.outputs.object-name }}
           create-do-image: ${{ matrix.create-do-image }}
         env:
@@ -77,6 +94,13 @@ jobs:
         if: steps.check.outputs.build == 'true'
         run: |
           V=${{ steps.meta.outputs.version }}
-          gh release create "${{ matrix.image }}-v${V}" --title "${{ matrix.image }} v${V}" --notes "Built from ${{ github.sha }}" || true
+          TAG="${{ matrix.image }}-v${V}"
+          gh release create "$TAG" --title "${{ matrix.image }} v${V}" --notes "Built from ${{ github.sha }}" || true
+          # ISO builds publish the image itself as the release asset.
+          if ISO=$(ls result/iso/*.iso 2>/dev/null); then
+            cp "$ISO" "nixos-${{ matrix.image }}.iso"
+            gh release upload "$TAG" "nixos-${{ matrix.image }}.iso" --clobber
+            echo "**Download:** https://github.com/${{ github.repository }}/releases/download/${TAG}/nixos-${{ matrix.image }}.iso" >> "$GITHUB_STEP_SUMMARY"
+          fi
         env:
           GH_TOKEN: ${{ github.token }}

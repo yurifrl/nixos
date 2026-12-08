@@ -1,0 +1,41 @@
+* {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+}
+
+window#waybar {
+  background: rgba(20, 20, 20, 0.9);
+  color: #dddddd;
+}
+
+#workspaces button {
+  padding: 0 8px;
+  color: #888888;
+  background: transparent;
+}
+
+#workspaces button.active {
+  color: #ffffff;
+  border-bottom: 2px solid #33ccff;
+}
+
+#window,
+#clock,
+#backlight,
+#wireplumber,
+#network,
+#battery,
+#tray {
+  padding: 0 8px;
+}
+
+#battery.warning {
+  color: #ffaa00;
+}
+
+#battery.critical {
+  color: #ff4444;
+}
