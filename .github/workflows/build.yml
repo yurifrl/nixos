@@ -32,12 +32,12 @@ jobs:
             build-target: proxmoxImage
             create-do-image: "false"
             versioned: "true"
-          # Laptop installer ISO: small enough for a GitHub release asset, so
-          # it skips the GCS bucket. The full t480 system is built first, so
+          # Laptop installer (ISO + netboot files): small enough for GitHub
+          # release assets, so it skips the GCS bucket. The full t480 system is built first, so
           # an ISO is only published from a commit whose config builds. (The
           # ISO itself installs whatever main is at install time.)
           - image: t480
-            build-target: installerIso
+            build-target: installerRelease
             verify-target: toplevel
             upload-gcs: "false"
             create-do-image: "false"
@@ -105,6 +105,14 @@ jobs:
             cp "$ISO" "nixos-${{ matrix.image }}.iso"
             gh release upload "$TAG" "nixos-${{ matrix.image }}.iso" --clobber
             echo "**Download:** https://github.com/${{ github.repository }}/releases/download/${TAG}/nixos-${{ matrix.image }}.iso" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          # Netboot files go to a fixed tag, so the URL a netboot.xyz stick
+          # boots from never changes while its contents stay current.
+          if [ -d result/netboot ]; then
+            NETBOOT_TAG="${{ matrix.image }}-netboot"
+            gh release create "$NETBOOT_TAG" --latest=false --title "${{ matrix.image }} netboot installer" --notes "Booted by netboot.xyz. Overwritten on every build." || true
+            mkdir netboot && cp -L result/netboot/* netboot/
+            gh release upload "$NETBOOT_TAG" netboot/* --clobber
           fi
         env:
           GH_TOKEN: ${{ github.token }}

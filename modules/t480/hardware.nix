@@ -58,15 +58,39 @@
 
   system.stateVersion = "26.11";
 
-  # Installer ISO for this machine. Build with:
-  #   nix build .#nixosConfigurations.t480.config.system.build.installerIso
-  system.build.installer =
-    (nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
-      specialArgs = {
-        target = config;
-      };
-      modules = [ ./installer.nix ];
-    }).config.system.build;
-  system.build.installerIso = config.system.build.installer.isoImage;
+  # Installer for this machine, in two formats:
+  #   iso/      USB image (nixos-t480.iso)
+  #   netboot/  kernel + initrd + iPXE script, booted over the network by a
+  #             netboot.xyz stick through github.com/yurifrl/netboot.xyz-custom
+  # CI publishes netboot/ to the fixed release tag in `netbootUrl`, so that
+  # stick always boots the newest installer. Build with:
+  #   nix build .#nixosConfigurations.t480.config.system.build.installerRelease
+  system.build.installerRelease =
+    let
+      netbootUrl = "https://github.com/yurifrl/nixos/releases/download/t480-netboot";
+      installer =
+        image:
+        (nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          specialArgs = {
+            target = config;
+          };
+          modules = [
+            ./installer.nix
+            "${modulesPath}/installer/${image}"
+          ];
+        }).config.system.build;
+      iso = installer "cd-dvd/installation-cd-minimal.nix";
+      netboot = installer "netboot/netboot-minimal.nix";
+    in
+    pkgs.runCommand "t480-installer" { } ''
+      mkdir -p $out/netboot
+      ln -s ${iso.isoImage}/iso $out/iso
+      ln -s ${netboot.kernel}/bzImage ${netboot.netbootRamdisk}/initrd $out/netboot/
+      # Same script NixOS generates, with absolute URLs: iPXE resolves relative
+      # names against the redirected download URL, not the release URL.
+      sed -e 's|^kernel |kernel ${netbootUrl}/|' -e 's|^initrd initrd|initrd ${netbootUrl}/initrd|' \
+        ${netboot.netbootIpxeScript}/netboot.ipxe > $out/netboot/netboot.ipxe
+      grep -q '^kernel ${netbootUrl}/bzImage ' $out/netboot/netboot.ipxe
+    '';
 }

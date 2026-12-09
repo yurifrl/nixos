@@ -75,8 +75,8 @@
       };
 
       # ThinkPad T480 laptop (Hyprland), built from the `nixpkgs-t480` pin.
-      # Installer ISO build target:
-      #   nix build .#nixosConfigurations.t480.config.system.build.installerIso
+      # Installer (ISO + netboot) build target:
+      #   nix build .#nixosConfigurations.t480.config.system.build.installerRelease
       t480 = inputs.nixpkgs-t480.lib.nixosSystem {
         system = "x86_64-linux";
         specialArgs = {

@@ -1,4 +1,4 @@
-# Installer ISO for the t480: the stock minimal NixOS installer plus one
+# Installer for the t480: the stock minimal NixOS installer plus one
 # command, `install-t480`, which wipes a disk, creates the partitions the
 # target config expects, and installs the published flake onto it.
 #
@@ -8,7 +8,6 @@
 {
   pkgs,
   lib,
-  modulesPath,
   target,
   ...
 }:
@@ -132,10 +131,8 @@ let
   };
 in
 {
-  imports = [
-    "${modulesPath}/installer/cd-dvd/installation-cd-minimal.nix"
-    ./wifi.nix
-  ];
+  # The image format (ISO or netboot) is added by ./hardware.nix.
+  imports = [ ./wifi.nix ];
 
   networking.hostName = "t480-installer";
 
