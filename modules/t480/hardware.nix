@@ -87,10 +87,16 @@
       mkdir -p $out/netboot
       ln -s ${iso.isoImage}/iso $out/iso
       ln -s ${netboot.kernel}/bzImage ${netboot.netbootRamdisk}/initrd $out/netboot/
-      # Same script NixOS generates, with absolute URLs: iPXE resolves relative
-      # names against the redirected download URL, not the release URL.
-      sed -e 's|^kernel |kernel ${netbootUrl}/|' -e 's|^initrd initrd|initrd ${netbootUrl}/initrd|' \
+      # Same script NixOS generates, with two changes:
+      # - absolute URLs: iPXE resolves relative names against the redirected
+      #   download URL, not the release URL.
+      # - `imgfree` first: under UEFI, iPXE hands the kernel every loaded image
+      #   as initrd, so the netboot.xyz menu scripts still in memory end up in
+      #   front of ours and the kernel panics with "Unable to mount root fs".
+      sed -e 's|^kernel |imgfree\nkernel ${netbootUrl}/|' \
+        -e 's|^initrd initrd|initrd --name initrd ${netbootUrl}/initrd|' \
         ${netboot.netbootIpxeScript}/netboot.ipxe > $out/netboot/netboot.ipxe
       grep -q '^kernel ${netbootUrl}/bzImage ' $out/netboot/netboot.ipxe
+      grep -qx 'imgfree' $out/netboot/netboot.ipxe
     '';
 }
