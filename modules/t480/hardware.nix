@@ -60,12 +60,13 @@
 
   # Installer ISO for this machine. Build with:
   #   nix build .#nixosConfigurations.t480.config.system.build.installerIso
-  system.build.installerIso =
+  system.build.installer =
     (nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       specialArgs = {
         target = config;
       };
       modules = [ ./installer.nix ];
-    }).config.system.build.isoImage;
+    }).config.system.build;
+  system.build.installerIso = config.system.build.installer.isoImage;
 }
