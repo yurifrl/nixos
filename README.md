@@ -50,6 +50,12 @@ impala              # only for Wi-Fi: pick the network, type the password, press
 sudo install-t480
 ```
 
+If it says there is no internet, this shows what is failing:
+
+```bash
+net-check
+```
+
 `install-t480` asks for: the disk to erase, a disk encryption passphrase, and a
 login password for `yuri`. When it says done:
 
@@ -109,6 +115,7 @@ Pull the stick out.
 Type the disk passphrase, log in as `yuri`, then:
 
 ```bash
+net-check             # test the connection
 sudo tailscale up     # join the tailnet
 t480-upgrade          # later: update to the newest packages
 ```

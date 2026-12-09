@@ -50,6 +50,7 @@ let
           sleep 3
         done
         echo "No internet. Plug in ethernet, or join Wi-Fi with: impala"
+        echo "To see what is failing, run: net-check"
         return 1
       }
       wait_online
@@ -160,5 +161,6 @@ in
     ThinkPad T480 installer.
       1. Wi-Fi only? Run: impala
       2. Run: sudo install-t480
+      Connection problems? Run: net-check
   '';
 }

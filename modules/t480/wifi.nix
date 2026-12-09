@@ -6,10 +6,68 @@
 # in both and `install-t480` can carry saved networks (/var/lib/iwd) across.
 # The mkForce lines switch off the installer profile's NetworkManager.
 { pkgs, lib, ... }:
+let
+  # `net-check`: one command that says whether the connection works and, if
+  # not, which layer is broken.
+  net-check = pkgs.writeShellApplication {
+    name = "net-check";
+    runtimeInputs = with pkgs; [
+      iproute2
+      iputils
+      curl
+      gawk
+    ];
+    text = ''
+      failed=0
+      check() {
+        local label="$1" hint="$2"
+        shift 2
+        if "$@" > /dev/null 2>&1; then
+          echo "  OK    $label"
+        else
+          echo "  FAIL  $label"
+          echo "        $hint"
+          failed=1
+        fi
+      }
+
+      echo "Interfaces:"
+      ip -brief address | awk '$1 != "lo" { print "  " $0 }'
+      echo
+
+      gateway="$(ip -4 route show default | awk '{ print $3; exit }')"
+      has_ipv4() { ip -4 -brief address | awk '$1 != "lo" && NF >= 3 { found = 1 } END { exit !found }'; }
+
+      echo "Checks:"
+      check "IPv4 address" "No address yet. Cable: wait a few seconds. Wi-Fi: run impala." has_ipv4
+      check "Router (''${gateway:-none})" "No route to the router. Check the cable or Wi-Fi." \
+        ping -4 -c 1 -W 3 "''${gateway:-0.0.0.0}"
+      check "Internet (1.1.1.1)" "The router answers but the internet does not. Check the router." \
+        ping -4 -c 1 -W 3 1.1.1.1
+      check "DNS (github.com)" "Names do not resolve. Check /etc/resolv.conf." \
+        getent ahostsv4 github.com
+      check "GitHub over IPv4 (installs and upgrades)" "GitHub is unreachable, or the clock is wrong: $(date)" \
+        curl -4 -fsS --max-time 10 -o /dev/null https://api.github.com
+      check "Nix package cache" "cache.nixos.org is unreachable." \
+        curl -fsS --max-time 10 -o /dev/null https://cache.nixos.org/nix-cache-info
+
+      echo
+      if [ "$failed" -eq 0 ]; then
+        echo "Connection works."
+      else
+        echo "Connection has problems (see FAIL lines above)."
+      fi
+      exit "$failed"
+    '';
+  };
+in
 {
   networking.networkmanager.enable = lib.mkForce false;
   networking.wireless.enable = lib.mkForce false;
   networking.wireless.iwd.enable = true;
 
-  environment.systemPackages = [ pkgs.impala ];
+  environment.systemPackages = [
+    pkgs.impala
+    net-check
+  ];
 }
