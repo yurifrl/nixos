@@ -38,6 +38,8 @@ in
     git
     gh
     neovim
+    vim
+    mise
     curl
     jq
     ripgrep
