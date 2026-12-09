@@ -28,11 +28,6 @@
     in {
     packages.x86_64-linux = import ./packages { 
       pkgs = nixpkgs.legacyPackages.x86_64-linux; 
-    } // {
-      # The t480 install command, runnable from any NixOS installer (e.g. the
-      # stock one booted through netboot.xyz):
-      #   sudo nix --extra-experimental-features 'nix-command flakes' run github:yurifrl/nixos#install-t480
-      install-t480 = self.nixosConfigurations.t480.config.system.build.installer.installScript;
     };
 
     nixosConfigurations = {

@@ -142,9 +142,6 @@ in
   ];
 
   environment.systemPackages = [ install-t480 ];
-  # Also exposed as the flake package `install-t480` (see flake.nix), so any
-  # NixOS installer can run it, not only this ISO.
-  system.build.installScript = install-t480;
 
   services.getty.helpLine = lib.mkForce ''
 
