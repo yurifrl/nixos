@@ -88,8 +88,8 @@ Windows: open the `.img` with [Rufus](https://rufus.ie) and press **Start**.
 On the laptop:
 
 1. Plug in the ethernet cable. Boot from the stick.
-2. In the netboot.xyz menu: **Utilities** → **Set Github User** → type `yurifrl` → Enter.
-3. Back in the main menu, pick the custom menu entry for `yurifrl`.
+2. In the netboot.xyz menu pick **Utilities (UEFI)** → **Set Github username** → type `yurifrl` → Enter.
+3. Press **Esc** to go back to the main menu and pick **yurifrl's Custom Menu**.
 4. Wait for the download (about 1.5 GB), then at the prompt type:
 
 ```bash
