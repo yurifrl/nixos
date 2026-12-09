@@ -37,10 +37,11 @@ let
       echo
 
       gateway="$(ip -4 route show default | awk '{ print $3; exit }')"
-      has_ipv4() { ip -4 -brief address | awk '$1 != "lo" && NF >= 3 { found = 1 } END { exit !found }'; }
+      ipv4="$(ip -4 -brief address | awk '$1 != "lo" { print $3; exit }')"
 
       echo "Checks:"
-      check "IPv4 address" "No address yet. Cable: wait a few seconds. Wi-Fi: run impala." has_ipv4
+      check "IPv4 address" "No address yet. Cable: wait a few seconds. Wi-Fi: run impala." \
+        test -n "$ipv4"
       check "Router (''${gateway:-none})" "No route to the router. Check the cable or Wi-Fi." \
         ping -4 -c 1 -W 3 "''${gateway:-0.0.0.0}"
       check "Internet (1.1.1.1)" "The router answers but the internet does not. Check the router." \
