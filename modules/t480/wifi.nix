@@ -16,6 +16,7 @@ let
       iputils
       curl
       gawk
+      getent
     ];
     text = ''
       failed=0
