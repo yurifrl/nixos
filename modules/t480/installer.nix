@@ -38,10 +38,21 @@ let
         exit 1
       fi
 
-      if ! curl -fsS --max-time 10 -o /dev/null https://cache.nixos.org/nix-cache-info; then
+      # The install downloads from GitHub, which is IPv4-only, so an IPv6
+      # address alone is not enough. A fresh link can take a while to get its
+      # IPv4 lease: wait for it instead of failing.
+      wait_online() {
+        for _ in $(seq 1 20); do
+          if curl -4 -fsS --max-time 5 -o /dev/null https://api.github.com; then
+            return 0
+          fi
+          echo "Waiting for the network..."
+          sleep 3
+        done
         echo "No internet. Plug in ethernet, or join Wi-Fi with: impala"
-        exit 1
-      fi
+        return 1
+      }
+      wait_online
 
       echo "Disks:"
       lsblk -d -e 7,11 -o NAME,SIZE,MODEL,TRAN
@@ -110,6 +121,7 @@ let
         cp -a /var/lib/iwd/. /mnt/var/lib/iwd/
       fi
 
+      wait_online
       nixos-install --flake ${flakeRef} --no-root-passwd
 
       echo
