@@ -43,6 +43,9 @@ in
 
   services.tailscale.enable = true;
 
+  # Battery/power data over D-Bus: waybar battery, GNOME Power Statistics.
+  services.upower.enable = true;
+
   environment.systemPackages = with pkgs; [
     git
     gh
