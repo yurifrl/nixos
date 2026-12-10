@@ -203,7 +203,10 @@ let
 in
 {
   # The image format (ISO or netboot) is added by ./hardware.nix.
-  imports = [ ./wifi.nix ];
+  imports = [
+    ./wifi.nix
+    ./cache.nix
+  ];
 
   networking.hostName = "t480-installer";
 

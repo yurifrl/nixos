@@ -15,6 +15,7 @@ in
 {
   imports = [
     ./hardware.nix
+    ./cache.nix
     ./desktop.nix
     ./wifi.nix
     ./dev.nix

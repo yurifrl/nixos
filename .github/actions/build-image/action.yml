@@ -39,6 +39,16 @@ runs:
         mkdir -p ~/.config/nix
         echo "experimental-features = nix-command flakes" >> ~/.config/nix/nix.conf
 
+    # Pull from (and authenticate to) the Cachix cache. Pushing is explicit,
+    # below, so disk images never end up in it.
+    - name: Set up Cachix
+      if: ${{ env.CACHIX_AUTH_TOKEN != '' }}
+      uses: cachix/cachix-action@v18
+      with:
+        name: yurifrl
+        authToken: ${{ env.CACHIX_AUTH_TOKEN }}
+        skipPush: true
+
     - name: Cache Nix store
       uses: nix-community/cache-nix-action@v7
       with:
@@ -61,6 +71,15 @@ runs:
         fi
         echo "Building ${{ inputs.image-name }} (${{ inputs.build-target }})..."
         nix build .#nixosConfigurations.${{ inputs.image-name }}.config.system.build.${{ inputs.build-target }}
+
+    # Publish the verified system so machines download it instead of building
+    # it. Cachix skips everything cache.nixos.org already has.
+    - name: Push system to Cachix
+      if: ${{ inputs.verify-target != '' && env.CACHIX_AUTH_TOKEN != '' }}
+      shell: bash
+      run: |
+        nix path-info --recursive .#nixosConfigurations.${{ inputs.image-name }}.config.system.build.${{ inputs.verify-target }} \
+          | cachix push yurifrl
 
     - name: Google Auth
       if: ${{ inputs.upload-gcs == 'true' }}
