@@ -62,6 +62,16 @@
 
   programs.dconf.enable = true;
   programs.firefox.enable = true;
+
+  # 1Password desktop app and CLI (`op`; DotFiles reads its secrets with it).
+  # The NixOS modules, not plain packages: they install the privileged
+  # helpers that let the app unlock with the system password prompt and let
+  # `op` authenticate through the unlocked app.
+  programs._1password.enable = true;
+  programs._1password-gui = {
+    enable = true;
+    polkitPolicyOwners = [ "yuri" ];
+  };
   programs.thunar.enable = true;
 
   environment.systemPackages = with pkgs; [

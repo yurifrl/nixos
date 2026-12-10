@@ -39,7 +39,6 @@ in
     t480-upgrade
     git
     gh
-    _1password-cli # `op`: DotFiles reads its secrets from 1Password
     neovim
     vim
     mise
