@@ -25,6 +25,7 @@ in
     ./keyboard.nix
     ./generations.nix
     ./fingerprint.nix
+    ./powertop.nix
   ];
 
   # Newest packages win over caution: unfree is allowed, and packages nixpkgs
