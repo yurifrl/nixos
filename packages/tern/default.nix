@@ -1,6 +1,8 @@
 { lib
 , stdenv
 , fetchurl
+, makeDesktopItem
+, copyDesktopItems
 , autoPatchelfHook
 , webkitgtk_4_1
 , gtk3
@@ -28,7 +30,22 @@ stdenv.mkDerivation {
     hash = "sha256-K+lB03uwHHoGbau2kUCdv5MAG+kjrE4qvGf76OlD6Xc=";
   };
 
-  nativeBuildInputs = [ autoPatchelfHook ];
+  nativeBuildInputs = [ autoPatchelfHook copyDesktopItems ];
+
+  # Launcher entry (wofi, Super+Space). The tarball ships no icon, so it uses
+  # the theme's generic terminal icon.
+  desktopItems = [
+    (makeDesktopItem {
+      name = "tern";
+      desktopName = "Tern";
+      genericName = "Terminal";
+      comment = "Multiplexing terminal";
+      exec = "tern";
+      icon = "utilities-terminal";
+      categories = [ "System" "TerminalEmulator" ];
+      startupWMClass = "tern";
+    })
+  ];
 
   # Direct DT_NEEDED is glibc-only, but the binary dlopens GUI/audio libs at
   # runtime; listing them here lets autoPatchelfHook bake a RUNPATH that
