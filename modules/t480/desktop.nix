@@ -102,6 +102,7 @@
     grim # screenshots (Print)
     slurp
     wl-clipboard
+    wdisplays # arrange monitors (Fn+F7 opens it, bound in the dotfiles hyprland.lua)
     adwaita-icon-theme # plain arrow cursor (XCURSOR_THEME in hyprland.lua)
   ];
 
