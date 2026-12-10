@@ -75,8 +75,8 @@
   programs.thunar.enable = true;
 
   environment.systemPackages = with pkgs; [
-    ghostty # terminal (Super+Q)
-    wofi # launcher (Super+R)
+    ghostty # terminal (Super+T)
+    wofi # launcher (Super+Space)
     mako # notifications
     libnotify
     brightnessctl # brightness keys
@@ -85,6 +85,7 @@
     grim # screenshots (Print)
     slurp
     wl-clipboard
+    adwaita-icon-theme # plain arrow cursor (XCURSOR_THEME in hyprland.lua)
   ];
 
   fonts.packages = with pkgs; [
