@@ -16,6 +16,10 @@
     nixos-hardware.url = "github:NixOS/nixos-hardware";
     deploy-rs.url = "github:serokell/deploy-rs";
     cly.url = "github:yurifrl/cly";
+    # Driver for the t480 fingerprint reader (06cb:009a), used by
+    # modules/t480/fingerprint.nix. Not following nixpkgs on purpose: the flake
+    # only supports NixOS stable, so its drivers build on its own 24.11 pin.
+    nixos-06cb-009a-fingerprint-sensor.url = "github:ahbnr/nixos-06cb-009a-fingerprint-sensor?ref=24.11";
     # (go.mod requires >= 1.25.8). Letting it use its own nixos-unstable pin means
     # it always builds with the latest Go, instead of this host's pinned nixpkgs.
   };
