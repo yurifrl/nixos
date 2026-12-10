@@ -91,5 +91,6 @@
     noto-fonts
     noto-fonts-color-emoji
     jetbrains-mono
+    nerd-fonts.jetbrains-mono # icons in the bar (waybar)
   ];
 }
