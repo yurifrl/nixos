@@ -55,6 +55,7 @@ in
     htop
     go-task # Taskfiles (task nixos:rebuild in the dotfiles)
     just # command runner (justfiles)
+    gnumake # make
     git-lfs # the dotfiles and this repo keep large files in Git LFS
   ];
 }
