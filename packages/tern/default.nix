@@ -4,17 +4,14 @@
 , makeDesktopItem
 , copyDesktopItems
 , autoPatchelfHook
-, webkitgtk_4_1
-, gtk3
-, glib
 , wayland
-, mesa
 , libxkbcommon
-, pulseaudio
-, pipewire
 , linux-pam
 , vulkan-loader
 , libgcc
+, libglvnd
+, libxcb
+, libpulseaudio
 }:
 
 stdenv.mkDerivation {
@@ -47,22 +44,25 @@ stdenv.mkDerivation {
     })
   ];
 
-  # Direct DT_NEEDED is glibc-only, but the binary dlopens GUI/audio libs at
-  # runtime; listing them here lets autoPatchelfHook bake a RUNPATH that
-  # covers dlopen().
+  # Direct DT_NEEDED is glibc + libstdc++ only (buildInputs covers those).
   buildInputs = [
     stdenv.cc.cc.lib
     libgcc
-    webkitgtk_4_1
-    gtk3
-    glib
-    wayland
-    mesa
-    libxkbcommon
-    pulseaudio
-    pipewire
-    linux-pam
+  ];
+
+  # The window, GL, input and audio libraries are dlopen()ed at runtime
+  # (strings on the binary lists them). autoPatchelfHook only adds RUNPATH
+  # entries for DT_NEEDED libs, so listing these in buildInputs was not
+  # enough (Tern failed: "wayland library could not be loaded");
+  # runtimeDependencies are added to RUNPATH unconditionally.
+  runtimeDependencies = [
+    wayland # libwayland-client, libwayland-egl
+    libxkbcommon # libxkbcommon(-x11)
+    libxcb
+    libglvnd # libEGL, libGLESv2, libGL, libOpenGL
     vulkan-loader
+    libpulseaudio # libpulse-simple
+    linux-pam
   ];
 
   sourceRoot = "tern";
