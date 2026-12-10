@@ -61,6 +61,7 @@ in
     go-task # Taskfiles (task nixos:rebuild in the dotfiles)
     just # command runner (justfiles)
     gnumake # make
+    gcc # C compiler: nvim plugins build native code (telescope-fzf-native, treesitter parsers)
     git-lfs # the dotfiles and this repo keep large files in Git LFS
   ];
 }
