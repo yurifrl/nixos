@@ -6,11 +6,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1793304405,
-        "narHash": "sha256-24JM5ETLdQHbjaVEF8k0H4qLvZtZzy0aIJqg2iL9mq4=",
+        "lastModified": 1796499619,
+        "narHash": "sha256-MNipK8sFmKqKUzXT9val/MCGQdZEj68r9DIv5Dn72HE=",
         "owner": "yurifrl",
         "repo": "cly",
-        "rev": "a77e77001f253cdb3f063f8fa953d6a595429473",
+        "rev": "9b93b657c29514622a8fc17484fec26dc7009e06",
         "type": "github"
       },
       "original": {
