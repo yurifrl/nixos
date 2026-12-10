@@ -61,7 +61,19 @@
   };
 
   programs.dconf.enable = true;
-  programs.firefox.enable = true;
+  # Extensions are force-installed through Firefox enterprise policies; they
+  # update from addons.mozilla.org and cannot be removed from the browser.
+  # Key: the extension's ID (about:debugging lists it for installed ones).
+  programs.firefox = {
+    enable = true;
+    policies.ExtensionSettings = {
+      # 1Password; unlocks through the desktop app below.
+      "{d634138d-c276-4fc8-924b-40a0887a0011}" = {
+        install_url = "https://addons.mozilla.org/firefox/downloads/latest/1password-x-password-manager/latest.xpi";
+        installation_mode = "force_installed";
+      };
+    };
+  };
 
   # 1Password desktop app and CLI (`op`; DotFiles reads its secrets with it).
   # The NixOS modules, not plain packages: they install the privileged
