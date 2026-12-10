@@ -1,5 +1,5 @@
 # The laptop's single interactive user. No password in this (public) repo:
-# `install-t480` asks for one at install time, and with mutable users NixOS
+# `cly-linux t480 install` asks for one at install time, and with mutable users NixOS
 # leaves it alone on rebuilds.
 { pkgs, ... }:
 {

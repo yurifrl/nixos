@@ -15,6 +15,7 @@ let
 in
 {
   imports = [
+    ../shared/cly-linux.nix
     ./hardware.nix
     ./cache.nix
     ./desktop.nix
@@ -31,12 +32,16 @@ in
     allowInsecurePredicate = _: true;
   };
 
+  programs.cly-linux.commands.t480.upgrade = {
+    description = "Update this laptop to the newest config and packages";
+    run = "${t480-upgrade}/bin/t480-upgrade";
+  };
+
   time.timeZone = "America/Sao_Paulo";
 
   services.tailscale.enable = true;
 
   environment.systemPackages = with pkgs; [
-    t480-upgrade
     git
     gh
     neovim

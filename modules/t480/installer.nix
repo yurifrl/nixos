@@ -1,5 +1,5 @@
 # Installer for the t480: the stock minimal NixOS installer plus one
-# command, `install-t480`, which wipes a disk, creates the partitions the
+# command, `cly-linux t480 install`, which wipes a disk, creates the partitions the
 # target config expects, and installs the published flake onto it. It starts
 # by itself on the console, and running it again resumes a failed install.
 #
@@ -59,7 +59,7 @@ let
           case "$answer" in
             w) impala || true ;;
             q)
-              echo "To see what is failing, run: net-check"
+              echo "To see what is failing, run: cly-linux net check"
               exit 1
               ;;
           esac
@@ -91,7 +91,7 @@ let
         fi
         if ! mountpoint -q /mnt; then
           if ! mount /dev/mapper/${luksName} /mnt; then
-            echo "The disk cannot be resumed. Run install-t480 again and choose start over."
+            echo "The disk cannot be resumed. Run cly-linux t480 install again and choose start over."
             exit 1
           fi
         fi
@@ -171,8 +171,8 @@ let
       until nixos-install --flake ${flakeRef} --no-root-passwd --option tarball-ttl 0; do
         if [ "$attempt" -ge 3 ]; then
           echo
-          echo "The install failed $attempt times. Run install-t480 again to resume."
-          echo "To test the connection, run: net-check"
+          echo "The install failed $attempt times. Run cly-linux t480 install again to resume."
+          echo "To test the connection, run: cly-linux net check"
           exit 1
         fi
         attempt=$((attempt + 1))
@@ -188,7 +188,7 @@ let
         echo
         echo "Choose the login password for ${user}."
         until nixos-enter --root /mnt -c "/nix/var/nix/profiles/system/sw/bin/passwd ${user}"; do
-          read -r -p "[Enter] try again   [q] quit (run install-t480 again later to resume): " answer
+          read -r -p "[Enter] try again   [q] quit (run cly-linux t480 install again later to resume): " answer
           if [ "$answer" = q ]; then
             exit 1
           fi
@@ -204,6 +204,7 @@ in
 {
   # The image format (ISO or netboot) is added by ./hardware.nix.
   imports = [
+    ../shared/cly-linux.nix
     ./wifi.nix
     ./cache.nix
   ];
@@ -215,27 +216,31 @@ in
     "flakes"
   ];
 
-  environment.systemPackages = [ install-t480 ];
+  programs.cly-linux.commands.t480.install = {
+    description = "Install this laptop, or resume an install that stopped";
+    run = "${install-t480}/bin/install-t480";
+  };
 
   # Start the wizard on the console the installer logs in to.
   programs.bash.loginShellInit = ''
     if [[ $- == *i* && "$(tty)" == /dev/tty1 && $EUID -ne 0 ]]; then
-      install-t480 || true
+      cly-linux t480 install || true
     fi
   '';
 
   # Up arrow recalls the commands worth knowing, most useful first.
   programs.bash.interactiveShellInit = ''
-    history -s "impala"
-    history -s "net-check"
-    history -s "sudo install-t480"
+    history -s "cly-linux"
+    history -s "cly-linux net wifi"
+    history -s "cly-linux net check"
+    history -s "cly-linux t480 install"
   '';
 
   services.getty.helpLine = lib.mkForce ''
 
     ThinkPad T480 installer. It starts by itself on this screen.
-      Start or resume it: sudo install-t480
-      Test the connection: net-check      Pick a Wi-Fi network: impala
+      Start or resume it: cly-linux t480 install
+      Everything else: cly-linux
       The up arrow recalls these commands.
   '';
 }

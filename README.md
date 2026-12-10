@@ -52,16 +52,16 @@ If it stops for any reason, start it again; it resumes where it failed and
 keeps what it already downloaded:
 
 ```bash
-sudo install-t480
+cly-linux t480 install
 ```
 
 To see what is wrong with the connection:
 
 ```bash
-net-check
+cly-linux net check
 ```
 
-The up arrow recalls these commands.
+`cly-linux` on its own lists every command. The up arrow recalls them.
 
 ### Option 2: netboot.xyz (ethernet cable only)
 
@@ -95,19 +95,20 @@ On the laptop:
 2. In the netboot.xyz menu pick **Utilities (UEFI)** → **Set Github username** → type `yurifrl` → Enter.
 3. Press **Esc** to go back to the main menu and pick **yurifrl's Custom Menu**.
 4. Wait for the download (about 550 MB). The installer starts by itself and
-   works exactly as in Option 1, including `sudo install-t480` to resume.
+   works exactly as in Option 1, including `cly-linux t480 install` to resume.
 
 ### After the first boot
 
 Type the disk passphrase, log in as `yuri`, then:
 
 ```bash
-net-check             # test the connection
+cly-linux                  # list every command
+cly-linux net check        # test the connection
 sudo tailscale up     # join the tailnet
 gh auth login         # GitHub, needed to clone DotFiles
 git clone https://github.com/yurifrl/DotFiles ~/DotFiles
 git clone https://github.com/yurifrl/nixos ~/nixos
-t480-upgrade          # later: update to the newest packages
+cly-linux t480 upgrade     # later: update to the newest config and packages
 ```
 
 Super+Q opens a terminal, Super+R the launcher, Super+N the Wi-Fi picker.

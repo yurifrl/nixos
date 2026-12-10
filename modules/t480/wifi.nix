@@ -3,12 +3,12 @@
 # from dhcpcd, NixOS's default DHCP client, which also covers ethernet.
 #
 # Shared by the installed system and the installer ISO, so the same tool works
-# in both and `install-t480` can carry saved networks (/var/lib/iwd) across.
+# in both and the installer can carry saved networks (/var/lib/iwd) across.
 # The mkForce lines switch off the installer profile's NetworkManager.
 { pkgs, lib, ... }:
 let
-  # `net-check`: one command that says whether the connection works and, if
-  # not, which layer is broken.
+  # `cly-linux net check`: says whether the connection works and, if not, which
+  # layer is broken.
   net-check = pkgs.writeShellApplication {
     name = "net-check";
     runtimeInputs = with pkgs; [
@@ -40,7 +40,7 @@ let
       ipv4="$(ip -4 -brief address | awk '$1 != "lo" { print $3; exit }')"
 
       echo "Checks:"
-      check "IPv4 address" "No address yet. Cable: wait a few seconds. Wi-Fi: run impala." \
+      check "IPv4 address" "No address yet. Cable: wait a few seconds. Wi-Fi: run cly-linux net wifi." \
         test -n "$ipv4"
       check "Router (''${gateway:-none})" "No route to the router. Check the cable or Wi-Fi." \
         ping -4 -c 1 -W 3 "''${gateway:-0.0.0.0}"
@@ -68,8 +68,17 @@ in
   networking.wireless.enable = lib.mkForce false;
   networking.wireless.iwd.enable = true;
 
-  environment.systemPackages = [
-    pkgs.impala
-    net-check
-  ];
+  # impala stays on PATH: the Hyprland bind and the bar launch it by name.
+  environment.systemPackages = [ pkgs.impala ];
+
+  programs.cly-linux.commands.net = {
+    check = {
+      description = "Test the internet connection and show what is failing";
+      run = "${net-check}/bin/net-check";
+    };
+    wifi = {
+      description = "Pick a Wi-Fi network";
+      run = "${pkgs.impala}/bin/impala";
+    };
+  };
 }
