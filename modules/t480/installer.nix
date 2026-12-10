@@ -1,6 +1,7 @@
 # Installer for the t480: the stock minimal NixOS installer plus one
 # command, `install-t480`, which wipes a disk, creates the partitions the
-# target config expects, and installs the published flake onto it.
+# target config expects, and installs the published flake onto it. It starts
+# by itself on the console, and running it again resumes a failed install.
 #
 # `target` is the evaluated t480 config; partition labels and the LUKS mapping
 # name are read from it so the installer can never drift from what the
@@ -27,6 +28,7 @@ let
       e2fsprogs
       util-linux
       curl
+      impala
     ];
     text = ''
       if [ "$(id -u)" -ne 0 ]; then
@@ -40,81 +42,122 @@ let
 
       # The install downloads from GitHub, which is IPv4-only, so an IPv6
       # address alone is not enough. A fresh link can take a while to get its
-      # IPv4 lease: wait for it instead of failing.
+      # IPv4 lease: wait for it, then offer the Wi-Fi picker.
       wait_online() {
-        for _ in $(seq 1 20); do
-          if curl -4 -fsS --max-time 5 -o /dev/null https://api.github.com; then
-            return 0
+        local tries=0 answer
+        until curl -4 -fsS --max-time 5 -o /dev/null https://api.github.com; do
+          tries=$((tries + 1))
+          if [ "$tries" -lt 5 ]; then
+            echo "Waiting for the network..."
+            sleep 3
+            continue
           fi
-          echo "Waiting for the network..."
-          sleep 3
-        done
-        echo "No internet. Plug in ethernet, or join Wi-Fi with: impala"
-        echo "To see what is failing, run: net-check"
-        return 1
-      }
-      wait_online
-
-      echo "Disks:"
-      lsblk -d -e 7,11 -o NAME,SIZE,MODEL,TRAN
-      echo
-      read -r -p "Disk to ERASE and install on (e.g. nvme0n1): " name
-      disk="/dev/$name"
-      if [ ! -b "$disk" ]; then
-        echo "$disk is not a disk"
-        exit 1
-      fi
-      read -r -p "Everything on $disk will be destroyed. Type '$name' again to confirm: " again
-      if [ "$again" != "$name" ]; then
-        echo "Aborted, nothing was changed."
-        exit 1
-      fi
-
-      # The installed system finds its partitions by label, so the labels must
-      # be unique across every disk in the machine.
-      for label in ${bootLabel} ${rootLabel}; do
-        for dev in $(blkid -t PARTLABEL="$label" -o device || true); do
-          case "$dev" in
-            "$disk"*) ;;
-            *)
-              echo "$dev on another disk is already labelled $label. Wipe or relabel it first."
+          tries=0
+          echo
+          echo "No internet connection. Plug in a cable, or pick a Wi-Fi network."
+          read -r -p "[Enter] try again   [w] Wi-Fi picker   [q] quit: " answer
+          case "$answer" in
+            w) impala || true ;;
+            q)
+              echo "To see what is failing, run: net-check"
               exit 1
               ;;
           esac
         done
-      done
+      }
 
-      # Release anything a previous, failed run left mounted or open.
-      umount -R /mnt 2>/dev/null || true
-      cryptsetup close ${luksName} 2>/dev/null || true
+      root=/dev/disk/by-partlabel/${rootLabel}
+      boot=/dev/disk/by-partlabel/${bootLabel}
 
-      wipefs -af "$disk"
-      sgdisk --zap-all "$disk"
-      sgdisk \
-        -n 1:0:+1G -t 1:ef00 -c 1:${bootLabel} \
-        -n 2:0:0 -t 2:8309 -c 2:${rootLabel} \
-        "$disk"
-      partprobe "$disk" || true
-      udevadm settle
-      # Address the new partitions through the chosen disk, in creation order.
-      mapfile -t parts < <(lsblk -lnpo NAME "$disk" | tail -n +2)
-      if [ "''${#parts[@]}" -ne 2 ]; then
-        echo "Expected 2 partitions on $disk, found ''${#parts[@]}."
-        exit 1
+      # A disk this command already prepared can be resumed: the downloads from
+      # the failed attempt are on it and are reused.
+      mode=fresh
+      if [ -b "$root" ] && cryptsetup isLuks "$root"; then
+        echo "This laptop has a disk already prepared by install-t480."
+        read -r -p "[Enter] resume the install   [s] start over (erases the disk)   [q] quit: " answer
+        case "$answer" in
+          "") mode=resume ;;
+          s) mode=fresh ;;
+          *) exit 1 ;;
+        esac
       fi
-      boot="''${parts[0]}"
-      root="''${parts[1]}"
 
-      echo
-      echo "Choose the disk encryption passphrase (asked on every boot)."
-      cryptsetup luksFormat --type luks2 "$root"
-      cryptsetup open "$root" ${luksName}
+      wait_online
 
-      mkfs.vfat -F 32 -n BOOT "$boot"
-      mkfs.ext4 -F -L nixos /dev/mapper/${luksName}
+      if [ "$mode" = resume ]; then
+        if [ ! -b /dev/mapper/${luksName} ]; then
+          echo "Type the disk encryption passphrase."
+          cryptsetup open "$root" ${luksName}
+        fi
+        if ! mountpoint -q /mnt; then
+          if ! mount /dev/mapper/${luksName} /mnt; then
+            echo "The disk cannot be resumed. Run install-t480 again and choose start over."
+            exit 1
+          fi
+        fi
+        if ! mountpoint -q /mnt/boot; then
+          mount --mkdir -o umask=0077 "$boot" /mnt/boot
+        fi
+      else
+        echo "Disks:"
+        lsblk -d -e 7,11 -o NAME,SIZE,MODEL,TRAN
+        echo
+        read -r -p "Disk to ERASE and install on (e.g. nvme0n1): " name
+        disk="/dev/$name"
+        if [ ! -b "$disk" ]; then
+          echo "$disk is not a disk"
+          exit 1
+        fi
+        read -r -p "Everything on $disk will be destroyed. Type '$name' again to confirm: " again
+        if [ "$again" != "$name" ]; then
+          echo "Aborted, nothing was changed."
+          exit 1
+        fi
 
-      mount /dev/mapper/${luksName} /mnt
-      mount --mkdir -o umask=0077 "$boot" /mnt/boot
+        # The installed system finds its partitions by label, so the labels
+        # must be unique across every disk in the machine.
+        for label in ${bootLabel} ${rootLabel}; do
+          for dev in $(blkid -t PARTLABEL="$label" -o device || true); do
+            case "$dev" in
+              "$disk"*) ;;
+              *)
+                echo "$dev on another disk is already labelled $label. Wipe or relabel it first."
+                exit 1
+                ;;
+            esac
+          done
+        done
+
+        # Release anything a previous, failed run left mounted or open.
+        umount -R /mnt 2>/dev/null || true
+        cryptsetup close ${luksName} 2>/dev/null || true
+
+        wipefs -af "$disk"
+        sgdisk --zap-all "$disk"
+        sgdisk \
+          -n 1:0:+1G -t 1:ef00 -c 1:${bootLabel} \
+          -n 2:0:0 -t 2:8309 -c 2:${rootLabel} \
+          "$disk"
+        partprobe "$disk" || true
+        udevadm settle
+        # Address the new partitions through the chosen disk, in creation order.
+        mapfile -t parts < <(lsblk -lnpo NAME "$disk" | tail -n +2)
+        if [ "''${#parts[@]}" -ne 2 ]; then
+          echo "Expected 2 partitions on $disk, found ''${#parts[@]}."
+          exit 1
+        fi
+
+        echo
+        echo "Choose the disk encryption passphrase (asked on every boot)."
+        cryptsetup luksFormat --type luks2 "''${parts[1]}"
+        cryptsetup open "''${parts[1]}" ${luksName}
+
+        mkfs.vfat -F 32 -n BOOT "''${parts[0]}"
+        mkfs.ext4 -F -L nixos /dev/mapper/${luksName}
+
+        mount /dev/mapper/${luksName} /mnt
+        mount --mkdir -o umask=0077 "''${parts[0]}" /mnt/boot
+      fi
 
       # Carry the installer's Wi-Fi networks over to the installed system.
       if [ -d /var/lib/iwd ]; then
@@ -122,24 +165,39 @@ let
         cp -a /var/lib/iwd/. /mnt/var/lib/iwd/
       fi
 
-      wait_online
-      nixos-install --flake ${flakeRef} --no-root-passwd
-
-      echo
-      echo "Choose the login password for ${user}."
-      passwdCmd="/nix/var/nix/profiles/system/sw/bin/passwd ${user}"
-      for attempt in 1 2 3; do
-        if nixos-enter --root /mnt -c "$passwdCmd"; then
-          break
-        elif [ "$attempt" -eq 3 ]; then
-          echo "The system is installed, but ${user} has no password yet. Set it before rebooting:"
-          echo "  nixos-enter --root /mnt -c '$passwdCmd'"
+      # tarball-ttl 0: always install the newest config, never a cached copy
+      # from an earlier attempt.
+      attempt=1
+      until nixos-install --flake ${flakeRef} --no-root-passwd --option tarball-ttl 0; do
+        if [ "$attempt" -ge 3 ]; then
+          echo
+          echo "The install failed $attempt times. Run install-t480 again to resume."
+          echo "To test the connection, run: net-check"
           exit 1
         fi
+        attempt=$((attempt + 1))
+        echo
+        echo "The install failed. Trying again ($attempt of 3)..."
+        sleep 5
+        wait_online
       done
 
+      if grep -q '^${user}:[^!*:]' /mnt/etc/shadow 2>/dev/null; then
+        echo "${user} already has a password."
+      else
+        echo
+        echo "Choose the login password for ${user}."
+        until nixos-enter --root /mnt -c "/nix/var/nix/profiles/system/sw/bin/passwd ${user}"; do
+          read -r -p "[Enter] try again   [q] quit (run install-t480 again later to resume): " answer
+          if [ "$answer" = q ]; then
+            exit 1
+          fi
+        done
+      fi
+
       echo
-      echo "Done. Run 'reboot' and pull the USB stick out."
+      read -r -p "Done. Pull the USB stick out, then press Enter to reboot. " answer
+      reboot
     '';
   };
 in
@@ -156,11 +214,25 @@ in
 
   environment.systemPackages = [ install-t480 ];
 
+  # Start the wizard on the console the installer logs in to.
+  programs.bash.loginShellInit = ''
+    if [[ $- == *i* && "$(tty)" == /dev/tty1 && $EUID -ne 0 ]]; then
+      install-t480 || true
+    fi
+  '';
+
+  # Up arrow recalls the commands worth knowing, most useful first.
+  programs.bash.interactiveShellInit = ''
+    history -s "impala"
+    history -s "net-check"
+    history -s "sudo install-t480"
+  '';
+
   services.getty.helpLine = lib.mkForce ''
 
-    ThinkPad T480 installer.
-      1. Wi-Fi only? Run: impala
-      2. Run: sudo install-t480
-      Connection problems? Run: net-check
+    ThinkPad T480 installer. It starts by itself on this screen.
+      Start or resume it: sudo install-t480
+      Test the connection: net-check      Pick a Wi-Fi network: impala
+      The up arrow recalls these commands.
   '';
 }

@@ -43,27 +43,25 @@ sudo dd if=nixos-t480.iso of=/dev/sdb bs=4M status=progress oflag=sync
 Windows: open the ISO with [Rufus](https://rufus.ie), press **Start**, choose
 **Write in DD Image mode**.
 
-Boot the laptop from the stick, then type:
+Boot the laptop from the stick. The installer starts by itself and asks for:
+the Wi-Fi network (only without a cable), the disk to erase, a disk encryption
+passphrase, and a login password for `yuri`. At the end it reboots; pull the
+stick out.
+
+If it stops for any reason, start it again; it resumes where it failed and
+keeps what it already downloaded:
 
 ```bash
-impala              # only for Wi-Fi: pick the network, type the password, press q
 sudo install-t480
 ```
 
-If it says there is no internet, this shows what is failing:
+To see what is wrong with the connection:
 
 ```bash
 net-check
 ```
 
-`install-t480` asks for: the disk to erase, a disk encryption passphrase, and a
-login password for `yuri`. When it says done:
-
-```bash
-reboot
-```
-
-Pull the stick out.
+The up arrow recalls these commands.
 
 ### Option 2: netboot.xyz (ethernet cable only)
 
@@ -96,19 +94,8 @@ On the laptop:
 1. Plug in the ethernet cable. Boot from the stick.
 2. In the netboot.xyz menu pick **Utilities (UEFI)** → **Set Github username** → type `yurifrl` → Enter.
 3. Press **Esc** to go back to the main menu and pick **yurifrl's Custom Menu**.
-4. Wait for the download (about 1.5 GB), then at the prompt type:
-
-```bash
-sudo install-t480
-```
-
-It asks the same three questions as Option 1. When it says done:
-
-```bash
-reboot
-```
-
-Pull the stick out.
+4. Wait for the download (about 550 MB). The installer starts by itself and
+   works exactly as in Option 1, including `sudo install-t480` to resume.
 
 ### After the first boot
 
