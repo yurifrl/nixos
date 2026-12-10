@@ -53,6 +53,11 @@
   zramSwap.enable = true;
 
   hardware.cpu.intel.updateMicrocode = true;
+  # nixos-hardware turns throttled on for the T480's old thermal-throttling
+  # firmware bug. Lenovo fixed that in the BIOS years ago, and the service
+  # crashes on start with the current kernel, which makes every
+  # `nixos-rebuild switch` report failure.
+  services.throttled.enable = false;
   services.fwupd.enable = true; # Lenovo ships T480 BIOS/Thunderbolt updates via LVFS
   services.fstrim.enable = true;
 

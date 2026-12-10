@@ -2,13 +2,14 @@
 let
   # Rebuild from the published flake, but on the nixos-unstable commit of this
   # very moment instead of the one in flake.lock: the laptop always gets the
-  # newest packages, even between lock bumps in the repo.
+  # newest packages, even between lock bumps in the repo. --refresh skips
+  # Nix's one-hour cache of what "newest" resolved to.
   t480-upgrade = pkgs.writeShellApplication {
     name = "t480-upgrade";
     text = ''
       exec sudo nixos-rebuild switch --flake ${import ./flake-ref.nix} \
         --override-input nixpkgs-t480 github:NixOS/nixpkgs/nixos-unstable \
-        --no-write-lock-file "$@"
+        --no-write-lock-file --refresh "$@"
     '';
   };
 in
