@@ -65,7 +65,7 @@
   programs.thunar.enable = true;
 
   environment.systemPackages = with pkgs; [
-    kitty # terminal (Super+Q)
+    ghostty # terminal (Super+Q)
     wofi # launcher (Super+R)
     mako # notifications
     libnotify

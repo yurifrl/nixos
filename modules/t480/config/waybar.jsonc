@@ -26,7 +26,7 @@
     "format-ethernet": "wired",
     "format-disconnected": "offline",
     "tooltip-format": "{ifname}: {ipaddr}/{cidr}",
-    "on-click": "/run/current-system/sw/bin/kitty -e impala"
+    "on-click": "/run/current-system/sw/bin/ghostty -e impala"
   },
   "battery": {
     "bat": "BAT0",
