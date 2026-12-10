@@ -5,8 +5,8 @@
 #
 # Stage 2 (current): the normal fprintd with bingch's libfprint-tod driver,
 # fed the calibration data that stage 1 produced. With fprintd enabled, NixOS
-# would turn on fingerprint PAM for everything; below it is limited to the
-# login screen. The password still works there.
+# would turn on fingerprint PAM for everything; below it is limited to
+# login and sudo. The password still works for both.
 #
 # Stage 1 (done once, 2026-12-10): backend = "python-validity" uploaded the
 # sensor firmware (factory reset + validity-sensors-firmware), enrolled a
@@ -37,4 +37,12 @@
   };
 
   config.security.pam.services.login.fprintAuth = true;
+
+  # sudo: finger first, then the password. PAM can't offer both at once, so
+  # keep the wait short: 10s and 2 tries (defaults 30s, 3) before the
+  # password prompt.
+  config.security.pam.services.sudo = {
+    fprintAuth = true;
+    rules.auth.fprintd.args = [ "timeout=10" "max-tries=2" ];
+  };
 }
