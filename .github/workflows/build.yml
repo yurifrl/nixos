@@ -9,6 +9,11 @@ on:
         default: all
         options: [all, gatus, foundry, workstation, t480]
 
+# Two runs for the same image would race on the release assets.
+concurrency:
+  group: build-${{ inputs.image || 'all' }}
+  cancel-in-progress: false
+
 permissions:
   id-token: write
   contents: write

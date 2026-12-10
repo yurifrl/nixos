@@ -104,6 +104,9 @@ Type the disk passphrase, log in as `yuri`, then:
 ```bash
 net-check             # test the connection
 sudo tailscale up     # join the tailnet
+gh auth login         # GitHub, needed to clone DotFiles
+git clone https://github.com/yurifrl/DotFiles ~/DotFiles
+git clone https://github.com/yurifrl/nixos ~/nixos
 t480-upgrade          # later: update to the newest packages
 ```
 

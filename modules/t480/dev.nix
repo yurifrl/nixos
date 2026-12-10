@@ -14,15 +14,14 @@
   environment.systemPackages = [
     pkgs.claude-code
     pkgs.omp
-    # cly is disabled for now: nothing publishes a prebuilt copy, so the
-    # laptop compiles it and has to download ~300 Go modules, which failed
-    # repeatedly during the first install (TLS corruption on its link).
-    # Re-enable once it installs from a binary cache or the link is clean.
-    # cly's flake also declares a stale vendorHash at the rev locked here;
-    # this is the hash Nix computes for its Go modules.
-    # (pkgs.cly.overrideAttrs {
-    #   vendorHash = "sha256-u3yM4BSyEHR+ry6mW1mwnoJYqfnvK4thaQsiomeKYwY=";
-    # })
+    # cly's flake declares a stale vendorHash at the rev locked here, so its
+    # Go modules fail the hash check; this is the hash Nix computes for them.
+    # Drop the override once github:yurifrl/cly fixes its vendorHash.
+    # CI builds it and pushes it to the Cachix cache (./cache.nix), so the
+    # laptop downloads it instead of fetching ~300 Go modules itself.
+    (pkgs.cly.overrideAttrs {
+      vendorHash = "sha256-u3yM4BSyEHR+ry6mW1mwnoJYqfnvK4thaQsiomeKYwY=";
+    })
     pkgs.herdr
     (pkgs.callPackage ../../packages/tern { })
   ];
