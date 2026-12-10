@@ -3,21 +3,38 @@
 # nixos-06cb-009a-fingerprint-sensor), which builds its drivers on its own
 # NixOS 24.11 pin (it doesn't support unstable).
 #
-# Stage 1 (now): python-validity + open-fprintd. Uploads the sensor firmware,
-# enrolls fingers (fprintd-enroll) and writes the calibration data to
-# /var/lib/python-validity/calib-data.bin.
-# Stage 2 (next): copy that file next to this module and switch to
-#   backend = "libfprint-tod"; calib-data-file = ./calib-data.bin;
-# which runs the normal fprintd, so NixOS's fingerprint PAM (sudo, hyprlock)
-# works and enrolling needs authentication.
-{ inputs, ... }:
+# Stage 2 (current): the normal fprintd with bingch's libfprint-tod driver,
+# fed the calibration data that stage 1 produced. With fprintd enabled, NixOS
+# would turn on fingerprint PAM for everything; below it is limited to the
+# login screen. The password still works there.
+#
+# Stage 1 (done once, 2026-12-10): backend = "python-validity" uploaded the
+# sensor firmware (factory reset + validity-sensors-firmware), enrolled a
+# finger and wrote /var/lib/python-validity/calib-data.bin, copied here as
+# ./calib-data.bin. Redo stage 1 only if the sensor is reset or replaced.
+{ inputs, lib, ... }:
 {
   imports = [
     inputs.nixos-06cb-009a-fingerprint-sensor.nixosModules."06cb-009a-fingerprint-sensor"
   ];
 
-  services."06cb-009a-fingerprint-sensor" = {
+  config.services."06cb-009a-fingerprint-sensor" = {
     enable = true;
-    backend = "python-validity";
+    backend = "libfprint-tod";
+    calib-data-file = ./calib-data.bin;
   };
+
+  # Fingerprint only for logging in. Enabling fprintd makes NixOS
+  # default fprintAuth to true for every PAM service (sudo, hyprlock, polkit,
+  # sshd, ...); this re-declares the option so each service defaults to false
+  # (mkDefault beats the option's own default), then opts `login` back in:
+  # greetd's PAM just delegates to it (auth substack login), and it also
+  # covers the text console.
+  options.security.pam.services = lib.mkOption {
+    type = lib.types.attrsOf (lib.types.submodule {
+      config.fprintAuth = lib.mkDefault false;
+    });
+  };
+
+  config.security.pam.services.login.fprintAuth = true;
 }
