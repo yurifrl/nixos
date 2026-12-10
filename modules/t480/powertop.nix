@@ -3,6 +3,11 @@
 # world-readable CSV in /run/powertop/report.csv. The waybar battery tooltip
 # (DotFiles home/.config/waybar/scripts/battery.sh) reads it.
 #
+# Watt estimates appear only after enough runs on battery (about 3x
+# powertop's parameter count; each run here adds one). Its stderr goes to the
+# journal: `journalctl -u powertop-report | grep "To show power"` says how
+# many measurements are still needed.
+#
 # Measurement only: powertop's --auto-tune (powerManagement.powertop) changes
 # device power settings and is deliberately not enabled.
 { pkgs, ... }:
@@ -20,7 +25,7 @@
       Nice = 19;
       # Write then rename, so readers never see a half-written file.
       ExecStart = "${pkgs.writeShellScript "powertop-report" ''
-        ${pkgs.powertop}/bin/powertop --quiet --time=10 --csv=/run/powertop/report.tmp >/dev/null 2>&1
+        ${pkgs.powertop}/bin/powertop --quiet --time=10 --csv=/run/powertop/report.tmp >/dev/null
         mv /run/powertop/report.tmp /run/powertop/report.csv
       ''}";
     };
