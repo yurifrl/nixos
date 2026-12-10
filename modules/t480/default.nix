@@ -22,6 +22,7 @@ in
     ./wifi.nix
     ./dev.nix
     ./user.nix
+    ./keyboard.nix
   ];
 
   # Newest packages win over caution: unfree is allowed, and packages nixpkgs
@@ -52,5 +53,7 @@ in
     ripgrep
     fd
     htop
+    go-task # Taskfiles (task nixos:rebuild in the dotfiles)
+    git-lfs # the dotfiles and this repo keep large files in Git LFS
   ];
 }
