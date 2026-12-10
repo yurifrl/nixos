@@ -23,6 +23,7 @@ in
     ./dev.nix
     ./user.nix
     ./keyboard.nix
+    ./generations.nix
   ];
 
   # Newest packages win over caution: unfree is allowed, and packages nixpkgs
