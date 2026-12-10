@@ -12,6 +12,7 @@
 , libglvnd
 , libxcb
 , libpulseaudio
+, webkitgtk_4_1
 }:
 
 stdenv.mkDerivation {
@@ -63,6 +64,8 @@ stdenv.mkDerivation {
     vulkan-loader
     libpulseaudio # libpulse-simple
     linux-pam
+    webkitgtk_4_1 # libwebkit2gtk-4.1: web-page panes (localhost previews etc.); the
+                  # name is built at runtime, so strings-searching for .so names missed it
   ];
 
   sourceRoot = "tern";
