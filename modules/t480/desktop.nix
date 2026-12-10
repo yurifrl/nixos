@@ -37,6 +37,11 @@
   programs.hyprlock.enable = true; # also enables the hypridle service
   # hypridle dims the screen with brightnessctl, which its unit PATH lacks.
   systemd.user.services.hypridle.path = [ pkgs.brightnessctl ];
+  # brightnessctl's udev rule makes the backlight writable by the video group
+  # (yuri is in it). Without it brightnessctl falls back to logind, which
+  # refuses: uwsm runs Hyprland as a user service, outside the seat session,
+  # so the brightness keys and hypridle's dimming failed.
+  services.udev.packages = [ pkgs.brightnessctl ];
   # Password prompts for GUI apps that ask for admin rights.
   security.polkit.enable = true;
   # mako (notifications) is started on demand over D-Bus; with dbus-broker
