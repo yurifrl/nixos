@@ -17,15 +17,15 @@
 
 stdenv.mkDerivation {
   pname = "tern";
-  version = "0.9.3";
+  version = "0.9.50";
 
   # Upstream distributes via presigned URLs that expire, so the tarball is
   # vendored in this repo with Git LFS. It is fetched from GitHub's LFS media
   # endpoint, not read as a local path: flake fetches (`github:yurifrl/nixos`)
   # and plain CI checkouts only see the LFS pointer file.
   src = fetchurl {
-    url = "https://media.githubusercontent.com/media/yurifrl/nixos/cf179693dc3c4ba6a904b8f135980fe5e276f6bb/packages/tern/Tern-0.9.3-linux-x86_64.tar.gz";
-    hash = "sha256-20BUPgMWW04lK/rnsKovfwN6QrThqO/34hIdtNDHfXc=";
+    url = "https://media.githubusercontent.com/media/yurifrl/nixos/eca0817ff6611dfdd055d7b9d1e3797fb1a2a087/packages/tern/Tern-0.9.50-linux-x86_64.tar.gz";
+    hash = "sha256-K+lB03uwHHoGbau2kUCdv5MAG+kjrE4qvGf76OlD6Xc=";
   };
 
   nativeBuildInputs = [ autoPatchelfHook ];
