@@ -25,6 +25,7 @@ in
     ./keyboard.nix
     ./generations.nix
     ./fingerprint.nix
+    ./ide.nix
     ./powertop.nix
   ];
 
