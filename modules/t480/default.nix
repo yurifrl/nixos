@@ -66,6 +66,7 @@ in
     gcc # C compiler: nvim plugins build native code (telescope-fzf-native, treesitter parsers)
     git-lfs # the dotfiles and this repo keep large files in Git LFS
     zoxide # z / zi directory jumping (fish runs `zoxide init fish`)
+    starship # shell prompt (fish runs `starship init fish`; config in the dotfiles)
     fzf # zi's interactive picker
   ];
 }
