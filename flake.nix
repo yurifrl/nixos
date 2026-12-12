@@ -8,7 +8,7 @@
     nixpkgs-sunshine.url = "github:NixOS/nixpkgs/de08d3cedc2730a71f4d086a490ba9be6871f983";
     # Lutris 0.5.22 (the host's pinned nixpkgs ships 0.5.19; Lutris itself
     # demands >= 0.5.22 for the Battle.net installer flows).
-    nixpkgs-lutris.url = "github:NixOS/nixpkgs/d06395a79178570d94367940dd239b9af91c9838";
+    nixpkgs-lutris.url = "github:NixOS/nixpkgs/66553f8044afbd873fb8ad677d408270cae1d889";
     # The t480 laptop tracks the newest nixos-unstable on its own pin, so
     # bumping it (`nix flake update nixpkgs-t480`) never moves the servers or
     # the workstation, which stay on the `nixpkgs` pin above.
