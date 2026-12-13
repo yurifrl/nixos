@@ -6,7 +6,6 @@
 {
   programs.steam = {
     enable = true; # also turns on 32-bit graphics and the controller udev rules
-    remotePlay.openFirewall = true; # stream games from/to another PC on the LAN
   };
 
   # `gamemoderun %command%` in a game's launch options: CPU governor to
