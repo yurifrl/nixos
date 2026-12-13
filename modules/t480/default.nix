@@ -1,5 +1,9 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 let
+  # The repo part of the flake ref. The output comes from /etc/t480-variant
+  # (./variant.nix), so an installed variant like t480-steam stays installed.
+  repo = builtins.head (lib.splitString "#" (import ./flake-ref.nix));
+
   # Rebuild from the published flake, but on the nixos-unstable commit of this
   # very moment instead of the one in flake.lock: the laptop always gets the
   # newest packages, even between lock bumps in the repo. --refresh skips
@@ -7,7 +11,8 @@ let
   t480-upgrade = pkgs.writeShellApplication {
     name = "t480-upgrade";
     text = ''
-      exec sudo nixos-rebuild switch --flake ${import ./flake-ref.nix} \
+      variant=$(cat /etc/t480-variant 2>/dev/null || echo t480)
+      exec sudo nixos-rebuild switch --flake "${repo}#$variant" \
         --override-input nixpkgs-t480 github:NixOS/nixpkgs/nixos-unstable \
         --no-write-lock-file --refresh "$@"
     '';
@@ -27,6 +32,7 @@ in
     ./fingerprint.nix
     ./ide.nix
     ./powertop.nix
+    ./variant.nix
   ];
 
   # Newest packages win over caution: unfree is allowed, and packages nixpkgs

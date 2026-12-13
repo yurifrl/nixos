@@ -29,6 +29,20 @@
     let
       # need to run deploy path:.#
       config = builtins.fromJSON (builtins.readFile ./deploy.json);
+
+      # A t480 system named after its flake output: the base laptop
+      # (configuration-t480.nix) plus optional extras.
+      mkT480 = name: extras: inputs.nixpkgs-t480.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = {
+          inherit inputs;
+          nixpkgs = inputs.nixpkgs-t480;
+        };
+        modules = [
+          ./configuration-t480.nix
+          { t480.variant = name; }
+        ] ++ extras;
+      };
     in {
     packages.x86_64-linux = import ./packages { 
       pkgs = nixpkgs.legacyPackages.x86_64-linux; 
@@ -76,16 +90,13 @@
       # ThinkPad T480 laptop (Hyprland), built from the `nixpkgs-t480` pin.
       # Installer (ISO + netboot) build target:
       #   nix build .#nixosConfigurations.t480.config.system.build.installerRelease
-      t480 = inputs.nixpkgs-t480.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = {
-          inherit inputs;
-          nixpkgs = inputs.nixpkgs-t480;
-        };
-        modules = [
-          ./configuration-t480.nix
-        ];
-      };
+      t480 = mkT480 "t480" [ ];
+
+      # The t480 plus Steam. Not in the base image (the installer and fresh
+      # installs use `t480`). Switch to it with `task steam:install`, back with
+      # `task steam:uninstall`; later rebuilds keep whichever one is running
+      # (modules/t480/variant.nix).
+      t480-steam = mkT480 "t480-steam" [ ./modules/t480/extras/steam.nix ];
     };
 
     deploy = {

@@ -15,7 +15,21 @@ tasks:
     desc: 🔁 Pull latest and nixos-rebuild switch for THIS host (git pull as you, switch via sudo)
     cmds:
       - git pull --ff-only
-      - sudo nixos-rebuild switch --flake ".#$(hostname)"
+      # The t480 rebuilds the variant it is running (/etc/t480-variant, e.g.
+      # t480-steam); other hosts use their hostname.
+      - sudo nixos-rebuild switch --flake ".#$(cat /etc/t480-variant 2>/dev/null || hostname)"
+
+  steam:install:
+    desc: 🎮 Switch the t480 to the t480-steam variant (base + Steam); later rebuilds keep it
+    cmds:
+      - git pull --ff-only
+      - sudo nixos-rebuild switch --flake .#t480-steam
+
+  steam:uninstall:
+    desc: 🧹 Switch the t480 back to the base t480 (removes Steam; game files stay in ~/.local/share/Steam)
+    cmds:
+      - git pull --ff-only
+      - sudo nixos-rebuild switch --flake .#t480
 
   ssh-agent-setup:
     desc: 🔑 Re-point ~/.ssh/agent.sock at the newest forwarded agent socket (fixes git after a herdr reconnect)
