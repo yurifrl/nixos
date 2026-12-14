@@ -31,6 +31,16 @@ tasks:
       - git pull --ff-only
       - sudo nixos-rebuild switch --flake .#t480
 
+  powertop:save:
+    desc: 🔋 Snapshot what powertop has learned on this t480 into the repo, so a reinstall keeps it (commit afterwards)
+    preconditions:
+      - sh: test -f /run/powertop/saved_results.powertop
+        msg: "no /run/powertop/saved_results.powertop yet: rebuild, then wait a minute for the powertop-report service"
+    cmds:
+      - cp /run/powertop/saved_results.powertop /run/powertop/saved_parameters.powertop modules/t480/powertop-data/
+      - git add modules/t480/powertop-data
+      - git status --short modules/t480/powertop-data
+
   ssh-agent-setup:
     desc: 🔑 Re-point ~/.ssh/agent.sock at the newest forwarded agent socket (fixes git after a herdr reconnect)
     cmds:
