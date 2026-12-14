@@ -33,6 +33,7 @@ in
     ./ide.nix
     ./powertop.nix
     ./variant.nix
+    ./process-compose.nix
   ];
 
   # Newest packages win over caution: unfree is allowed, and packages nixpkgs
