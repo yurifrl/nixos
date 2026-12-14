@@ -18,6 +18,7 @@ in
     lldb # lldb-dap: debugger for nvim-dap
     cmake # also ctest, which neotest-ctest runs
     ninja
+    meson # build tool for the non-CMake C++ projects
     neocmakelsp # CMakeLists.txt LSP
 
     # Python
