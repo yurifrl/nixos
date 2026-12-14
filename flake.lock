@@ -73,6 +73,26 @@
         "type": "github"
       }
     },
+    "lightforge": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-t480"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795798748,
+        "narHash": "sha256-70FB5NwCUClE52Ov1YMGK7m7Br5VMGeE9dvh7FXXKyo=",
+        "owner": "LightforgeProject",
+        "repo": "lightforge",
+        "rev": "0a9cde5c088a025745e82f7f3163ceb67831bf7d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LightforgeProject",
+        "repo": "lightforge",
+        "type": "github"
+      }
+    },
     "nixos-06cb-009a-fingerprint-sensor": {
       "inputs": {
         "nixpkgs": "nixpkgs_3"
@@ -238,6 +258,7 @@
       "inputs": {
         "cly": "cly",
         "deploy-rs": "deploy-rs",
+        "lightforge": "lightforge",
         "nixos-06cb-009a-fingerprint-sensor": "nixos-06cb-009a-fingerprint-sensor",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_5",
