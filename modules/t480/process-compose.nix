@@ -1,6 +1,6 @@
 # process-compose: this laptop's background services, the Linux counterpart of
 # the Mac's launchd plist. The process list lives in the dotfiles:
-# ~/.config/process-compose/t480.yaml (the Mac has its own process-compose.yaml).
+# ~/.config/process-compose/t480.yaml (the Mac has its own mac.yaml).
 #
 # A systemd user service starts it at login (headless, port 8420) and restarts
 # it if it crashes. Manage it with `systemctl --user {status,restart} process-compose`
