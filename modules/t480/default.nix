@@ -35,6 +35,7 @@ in
     ./variant.nix
     ./process-compose.nix
     ./agent-browser.nix
+    ./wallpapers.nix
   ];
 
   # Newest packages win over caution: unfree is allowed, and packages nixpkgs
