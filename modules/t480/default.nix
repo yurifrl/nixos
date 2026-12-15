@@ -61,6 +61,7 @@ in
   environment.systemPackages = with pkgs; [
     git
     gh
+    delta # git pager (core.pager = delta in the dotfiles .gitconfig)
     neovim
     vim
     mise
