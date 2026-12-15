@@ -92,6 +92,7 @@
   programs.thunar.enable = true;
 
   environment.systemPackages = with pkgs; [
+    chromium # second browser; agent-browser drives it (./agent-browser.nix)
     ghostty # terminal (Super+T)
     wofi # launcher (Super+Space)
     mako # notifications

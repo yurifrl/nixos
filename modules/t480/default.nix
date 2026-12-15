@@ -34,6 +34,7 @@ in
     ./powertop.nix
     ./variant.nix
     ./process-compose.nix
+    ./agent-browser.nix
   ];
 
   # Newest packages win over caution: unfree is allowed, and packages nixpkgs
