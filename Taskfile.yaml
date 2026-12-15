@@ -18,6 +18,30 @@ tasks:
       # The t480 rebuilds the variant it is running (/etc/t480-variant, e.g.
       # t480-steam); other hosts use their hostname.
       - sudo nixos-rebuild switch --flake ".#$(cat /etc/t480-variant 2>/dev/null || hostname)"
+      - task: generations:size
+
+  generations:size:
+    desc: 💾 How much disk the old system generations take (what deleting them would free)
+    silent: true
+    cmds:
+      - |
+        current=$(readlink -f /run/current-system)
+        old=()
+        for g in /nix/var/nix/profiles/system-*-link; do
+          [ "$(readlink -f "$g")" = "$current" ] || old+=("$g")
+        done
+        if [ ${#old[@]} -eq 0 ]; then
+          echo "💾 No old generations."
+          exit 0
+        fi
+        # Store paths the old generations use and the current system does not:
+        # roughly what a cleanup frees (at most; a user profile may still hold some).
+        size=$(comm -23 \
+            <(nix-store -qR "${old[@]}" | sort -u) \
+            <(nix-store -qR "$current" | sort -u) \
+          | tr "\n" "\0" | du -scx --files0-from=- 2>/dev/null | tail -1 | cut -f1)
+        echo "💾 ${#old[@]} old generation(s) use $(numfmt --to=iec --from-unit=1024 "${size:-0}") of disk only they need."
+        echo "   Delete them: sudo nix-collect-garbage -d   (no rollback afterwards; the daily prune keeps the newest 10 anyway)"
 
   steam:install:
     desc: 🎮 Switch the t480 to the t480-steam variant (base + Steam); later rebuilds keep it
