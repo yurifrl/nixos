@@ -25,6 +25,11 @@
     # laptop's own nixpkgs pin.
     lightforge.url = "github:LightforgeProject/lightforge";
     lightforge.inputs.nixpkgs.follows = "nixpkgs-t480";
+    # Rex (superlogical.com/rex), the terminal multiplexer: prebuilt, unfree,
+    # stable channel. flake.lock pins the release; `nix flake update rex` moves
+    # to the newest. Used by modules/t480/rex.nix.
+    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+    rex.inputs.nixpkgs.follows = "nixpkgs-t480";
     # (go.mod requires >= 1.25.8). Letting it use its own nixos-unstable pin means
     # it always builds with the latest Go, instead of this host's pinned nixpkgs.
   };
