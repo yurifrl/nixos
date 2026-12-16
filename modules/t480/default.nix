@@ -37,6 +37,7 @@ in
     ./agent-browser.nix
     ./wallpapers.nix
     ./rex.nix
+    ./tailscale.nix
   ];
 
   # Newest packages win over caution: unfree is allowed, and packages nixpkgs
@@ -53,8 +54,6 @@ in
   };
 
   time.timeZone = "America/Sao_Paulo";
-
-  services.tailscale.enable = true;
 
   # Battery/power data over D-Bus: waybar battery, GNOME Power Statistics.
   services.upower.enable = true;
