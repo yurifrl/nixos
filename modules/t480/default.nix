@@ -38,6 +38,7 @@ in
     ./wallpapers.nix
     ./rex.nix
     ./tailscale.nix
+    ./awtrix.nix
   ];
 
   # Newest packages win over caution: unfree is allowed, and packages nixpkgs

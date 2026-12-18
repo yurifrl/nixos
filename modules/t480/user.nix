@@ -12,6 +12,7 @@
       "wheel"
       "video"
       "input"
+      "plugdev"
     ];
     shell = pkgs.fish;
     openssh.authorizedKeys.keys = [
