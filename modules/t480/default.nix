@@ -38,7 +38,7 @@ in
     ./wallpapers.nix
     ./rex.nix
     ./tailscale.nix
-    ./awtrix.nix
+    # ./awtrix.nix # TC002 AWTRIX USB installer rule; uncomment with plugdev in user.nix
   ];
 
   # Newest packages win over caution: unfree is allowed, and packages nixpkgs

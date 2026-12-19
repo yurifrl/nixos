@@ -12,7 +12,7 @@
       "wheel"
       "video"
       "input"
-      "plugdev"
+      # "plugdev" # AWTRIX TC002 installer; uncomment with ./awtrix.nix in default.nix
     ];
     shell = pkgs.fish;
     openssh.authorizedKeys.keys = [
