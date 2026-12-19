@@ -17,9 +17,6 @@
     # cly: personal dev CLI, from its own flake overlay (./cly.nix).
     cly
 
-    # omp: coding agent (pinned prebuilt release, overlay in ./omp.nix).
-    omp
-
     # Dev tools.
     git
     gh
