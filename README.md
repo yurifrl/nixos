@@ -108,7 +108,7 @@ sudo tailscale up     # join the tailnet
 gh auth login         # GitHub, needed to clone DotFiles
 git clone https://github.com/yurifrl/DotFiles ~/DotFiles
 git clone https://github.com/yurifrl/nixos ~/nixos
-cly-linux t480 upgrade     # later: update to the newest config and packages
+task -d ~/DotFiles nixos:upgrade   # later: pull, bump flake.lock, switch, push
 ```
 
 Super+Q opens a terminal, Super+R the launcher, Super+N the Wi-Fi picker.
