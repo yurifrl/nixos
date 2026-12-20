@@ -20,6 +20,19 @@ tasks:
       - sudo nixos-rebuild switch --flake ".#$(cat /etc/t480-variant 2>/dev/null || hostname)"
       - task: generations:size
 
+  upgrade:
+    desc: ⬆️ Upgrade this t480 now — newest GitHub config on current nixos-unstable (no lock bump)
+    cmds:
+      # Same as the packaged t480-upgrade: GitHub flake + --override-input
+      # nixpkgs-t480 to the current nixos-unstable tip, --no-write-lock-file --refresh.
+      - cly-linux t480 upgrade
+
+  update:
+    desc: 📌 Bump flake.lock inputs (commit + push, then `task rebuild` to apply)
+    cmds:
+      - nix flake update
+      - git status --short flake.lock
+
   generations:size:
     desc: 💾 How much disk the old system generations take (what deleting them would free)
     silent: true
