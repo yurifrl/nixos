@@ -80,6 +80,12 @@
     };
   };
 
+  # Secret Service provider for 1Password. The app stores the account's 2FA
+  # token in the system keyring; without one, saving fails with
+  # ServiceUnknown and it asks for 2FA on every unlock. PAM starts the daemon
+  # on login and unlocks the keyring with the login password (not fingerprint).
+  services.gnome.gnome-keyring.enable = true;
+
   # 1Password desktop app and CLI (`op`; DotFiles reads its secrets with it).
   # The NixOS modules, not plain packages: they install the privileged
   # helpers that let the app unlock with the system password prompt and let
