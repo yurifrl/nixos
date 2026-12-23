@@ -64,7 +64,7 @@
   # success when firmware's Plundervolt mitigation has voltage control locked.
   services.undervolt = {
     enable = true;
-    coreOffset = -50;
+    coreOffset = -60; # NixOS applies this to both core and cache.
     uncoreOffset = -50;
     gpuOffset = -25;
     turbo = 0;
