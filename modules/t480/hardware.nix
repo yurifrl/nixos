@@ -58,6 +58,18 @@
   # crashes on start with the current kernel, which makes every
   # `nixos-rebuild switch` report failure.
   services.throttled.enable = false;
+
+  # Conservative initial offsets for the i7-8650U.  The service verifies the
+  # requested MSR values on boot, so it will fail rather than silently claim
+  # success when firmware's Plundervolt mitigation has voltage control locked.
+  services.undervolt = {
+    enable = true;
+    coreOffset = -50;
+    uncoreOffset = -50;
+    gpuOffset = -25;
+    turbo = 0;
+  };
+
   services.fwupd.enable = true; # Lenovo ships T480 BIOS/Thunderbolt updates via LVFS
   services.fstrim.enable = true;
 
