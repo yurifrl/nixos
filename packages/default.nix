@@ -14,7 +14,7 @@
   # Gatus - Developer-oriented status page
   gatus = pkgs.callPackage ./gatus {};
 
-  # Tern - stencil.so app (vendored tarball; upstream URL is presigned/expiring)
+  # Tern - stencil.so app
   tern = pkgs.callPackage ./tern {};
 
   # Gortex - code intelligence MCP server (static release tarball)

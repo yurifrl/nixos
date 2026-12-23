@@ -17,15 +17,12 @@
 
 stdenv.mkDerivation {
   pname = "tern";
-  version = "0.9.50";
+  version = "1.0.2";
 
-  # Upstream distributes via presigned URLs that expire, so the tarball is
-  # vendored in this repo with Git LFS. It is fetched from GitHub's LFS media
-  # endpoint, not read as a local path: flake fetches (`github:yurifrl/nixos`)
-  # and plain CI checkouts only see the LFS pointer file.
+  # Pin the build resolved by https://build.stencil.so/d/tern/latest/linux-x86_64.
   src = fetchurl {
-    url = "https://media.githubusercontent.com/media/yurifrl/nixos/eca0817ff6611dfdd055d7b9d1e3797fb1a2a087/packages/tern/Tern-0.9.50-linux-x86_64.tar.gz";
-    hash = "sha256-K+lB03uwHHoGbau2kUCdv5MAG+kjrE4qvGf76OlD6Xc=";
+    url = "https://dl.stencil.so/builds/tern/20261222-113618-2d7f515/Tern-1.0.2-linux-x86_64.tar.gz";
+    hash = "sha256-NGXfcuDQF6ykElnilY/edklBXGs4fJDXm1Hfv5K0Bbo=";
   };
 
   nativeBuildInputs = [ autoPatchelfHook copyDesktopItems ];
@@ -77,7 +74,7 @@ stdenv.mkDerivation {
   '';
 
   meta = with lib; {
-    description = "Tern app from stencil.so (vendored binary)";
+    description = "Tern app from stencil.so";
     homepage = "https://docs.stencil.so/tern";
     license = licenses.unfree;
     platforms = [ "x86_64-linux" ];
