@@ -69,6 +69,7 @@ in
     curl
     jq
     ripgrep
+    silver-searcher-ng # ag: maintained The Silver Searcher fork
     fd
     htop
     go-task # Taskfiles (task nixos:rebuild in the dotfiles)
