@@ -70,6 +70,30 @@
     turbo = 0;
   };
 
+  # Allow unattended comparisons with fixed arguments only. Keep stress-ng
+  # unprivileged and leave other voltage and power controls behind sudo auth.
+  security.sudo.extraRules = [
+    {
+      users = [ "yuri" ];
+      runAs = "root";
+      commands =
+        let
+          undervolt = "/run/current-system/sw/bin/undervolt";
+          pairedOffset = mv: "${undervolt} --core -${toString mv} --cache -${toString mv}";
+        in
+        map (command: {
+          inherit command;
+          options = [ "NOPASSWD" ];
+        }) (
+          [
+            "${undervolt} --read"
+            "/run/current-system/sw/bin/cat /sys/class/powercap/intel-rapl\\:0/energy_uj"
+          ]
+          ++ map pairedOffset [ 50 60 70 ]
+        );
+    }
+  ];
+
   services.fwupd.enable = true; # Lenovo ships T480 BIOS/Thunderbolt updates via LVFS
   services.fstrim.enable = true;
 
