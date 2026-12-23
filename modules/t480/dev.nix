@@ -12,7 +12,7 @@
 
   environment.systemPackages = [
     pkgs.claude-code
-    pkgs.codex # OpenAI Codex CLI
+    (pkgs.callPackage ../../packages/codex { })
     # cly's flake declares a stale vendorHash at the rev locked here, so its
     # Go modules fail the hash check; this is the hash Nix computes for them.
     # Drop the override once github:yurifrl/cly fixes its vendorHash.
