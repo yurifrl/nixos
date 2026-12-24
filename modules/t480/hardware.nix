@@ -53,6 +53,12 @@
   zramSwap.enable = true;
 
   hardware.cpu.intel.updateMicrocode = true;
+
+  # Allow manual fan tests while leaving normal cooling under firmware control.
+  boot.extraModprobeConfig = ''
+    options thinkpad_acpi fan_control=1
+  '';
+
   # nixos-hardware turns throttled on for the T480's old thermal-throttling
   # firmware bug. Lenovo fixed that in the BIOS years ago, and the service
   # crashes on start with the current kernel, which makes every
