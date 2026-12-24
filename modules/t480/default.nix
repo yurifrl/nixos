@@ -80,5 +80,6 @@ in
     zoxide # z / zi directory jumping (fish runs `zoxide init fish`)
     starship # shell prompt (fish runs `starship init fish`; config in the dotfiles)
     fzf # zi's interactive picker
+    trash-cli # trash-put: nvim-tree and yazi trash/restore on Linux
   ];
 }
