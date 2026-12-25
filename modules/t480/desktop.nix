@@ -97,6 +97,16 @@
   };
   programs.thunar.enable = true;
 
+  # Google Chrome reads these managed policies from /etc/opt/chrome.
+  programs.chromium = {
+    enable = true;
+    extensions = [
+      "aeblfdkhhhdcdjpifhhbdiojplfjncoa" # 1Password
+      "cnjifjpddelmedmihgijeibhnjfabmlf" # Obsidian Web Clipper
+      "hfjbmagddngcpeloejdejnfgbamkjaeg" # Vimium C
+    ];
+  };
+
   environment.systemPackages = with pkgs; [
     google-chrome # stable Google Chrome; agent-browser drives it (./agent-browser.nix)
     obsidian # Markdown knowledge base
