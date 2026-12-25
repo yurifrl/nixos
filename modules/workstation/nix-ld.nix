@@ -12,7 +12,5 @@
     stdenv.cc.cc.lib   # libstdc++.so.6, libgcc_s.so.1
     zlib
     openssl
-    gtk3             # libgdk-3.so.0 for Tauri desktop binaries
-    webkitgtk_4_1    # Tauri's Linux webview runtime
   ];
 }
