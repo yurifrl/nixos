@@ -16,6 +16,9 @@
     nixos-hardware.url = "github:NixOS/nixos-hardware";
     deploy-rs.url = "github:serokell/deploy-rs";
     cly.url = "github:yurifrl/cly";
+    # Reproducibly builds tk from its Bun source and lockfile.
+    bun2nix.url = "github:nix-community/bun2nix";
+    bun2nix.inputs.nixpkgs.follows = "nixpkgs-t480";
     # Driver for the t480 fingerprint reader (06cb:009a), used by
     # modules/t480/fingerprint.nix. Not following nixpkgs on purpose: the flake
     # only supports NixOS stable, so its drivers build on its own 24.11 pin.

@@ -1,5 +1,5 @@
 # Dev and agent tooling, reusing the workstation's package definitions.
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 {
   imports = [
     ../workstation/docker.nix
@@ -24,6 +24,8 @@
     pkgs.herdr
     (pkgs.callPackage ../../packages/tern { })
     (pkgs.callPackage ../../packages/gortex { })
-    (pkgs.callPackage ../../packages/tasks { })
+    (pkgs.callPackage ../../packages/tasks {
+      bun2nix = inputs.bun2nix.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    })
   ];
 }
