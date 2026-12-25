@@ -1,0 +1,69 @@
+name: Check Renovate packages
+
+on:
+  pull_request:
+    paths:
+      - flake.lock
+      - packages/**/*.nix
+      - modules/workstation/*.nix
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: >-
+      github.event.pull_request.user.login == 'renovate[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'renovate/')
+    runs-on: ubuntu-26.04
+    outputs:
+      patch: ${{ steps.hashes.outputs.patch }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: DeterminateSystems/nix-installer-action@v23
+        with:
+          flakehub: false
+      - run: scripts/update-renovate-packages
+      - name: Collect verified hash changes
+        id: hashes
+        shell: bash
+        run: |
+          files=(packages/gatus/default.nix packages/tasks/bun.nix
+                 modules/workstation/cly.nix modules/workstation/herdr-packages.nix)
+          git diff --quiet -- "${files[@]}" && exit 0
+          # A regenerated bun.nix can exceed the runner's environment variable limit.
+          patch=$(git diff -- "${files[@]}" | gzip -c | base64 -w0)
+          echo "patch=$patch" >> "$GITHUB_OUTPUT"
+
+  # Keep the write token out of the job evaluating and building third-party code.
+  commit:
+    needs: build
+    if: github.actor == 'renovate[bot]' && needs.build.outputs.patch != ''
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Commit to the unchanged Renovate branch
+        shell: bash
+        env:
+          PATCH: ${{ needs.build.outputs.patch }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          printf '%s' "$PATCH" | base64 --decode | gzip -dc | git apply --index \
+            --include=packages/gatus/default.nix --include=packages/tasks/bun.nix \
+            --include=modules/workstation/cly.nix --include=modules/workstation/herdr-packages.nix
+          test -z "$(git diff --cached --summary)"
+          git diff --cached --exit-code \
+            --ignore-matching-lines='^[[:space:]]*(hash|vendorHash|npmDepsHash) = "sha256-[a-zA-Z0-9+/]{43}=";$' \
+            -- packages/gatus/default.nix modules/workstation
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "chore: refresh Nix dependency hashes"
+          git push origin "HEAD:refs/heads/$BRANCH"

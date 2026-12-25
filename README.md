@@ -113,3 +113,28 @@ task -d ~/DotFiles nixos:upgrade   # later: pull, bump flake.lock, switch, push
 
 Super+Q opens a terminal, Super+R the launcher, Super+N the Wi-Fi picker.
 More in [docs/t480.md](docs/t480.md).
+
+## Dependency updates
+
+The [Renovate dashboard](https://github.com/yurifrl/nixos/issues/3) lists pending updates.
+Renovate reads stable GitHub release assets for Codex, Beads, Herdr and both Gortex
+architectures. It takes Tern builds from Stencil. Each binary update includes the
+matching SHA-256. Keep the version, URL and checksum together when adding a package.
+
+Daily flake lock maintenance follows upstream branches, including Tasks on `main`,
+Cly and Herdr Phone. Review these lock updates and Gatus PRs manually. The
+[package workflow](.github/workflows/renovate.yml) builds changed packages on
+same-repository Renovate PRs and commits any required source, Go, npm or Bun
+dependency changes back to the PR. A failed build stops that commit.
+
+To check extraction and live release lookups locally, use Node.js, `jq` and an
+authenticated GitHub CLI. This runs Renovate in read-only mode.
+
+```bash
+npx --yes --package=renovate@45 -c \
+  'RENOVATE_GITHUB_COM_TOKEN="$(gh auth token --hostname github.com)" scripts/check-renovate'
+```
+
+On x86-64 Linux, run `scripts/update-renovate-packages origin/main` from a
+checked-out update PR to reproduce the builds and inspect any changes with
+`git diff`. The script leaves the changes uncommitted.

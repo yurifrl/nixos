@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Run on the PR merge commit. Its first parent is the base Renovate updated.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+base=${1:-HEAD^1}
+git rev-parse --verify "$base^{commit}" >/dev/null
+
+changed() {
+    ! git diff --quiet "$base" HEAD -- "$@"
+}
+
+updated_inputs=$(git show "$base:flake.lock" | jq -r --slurpfile new flake.lock '
+    def pin($name): .nodes[.nodes[.root].inputs[$name] // ""].locked;
+    ($new[0].nodes[$new[0].root].inputs | keys[]) as $name
+    | select(pin($name) != ($new[0] | pin($name))) | $name
+')
+input_changed() {
+    grep -Fxq "$1" <<< "$updated_inputs"
+}
+
+# Renovate has already selected the versions. Only recalculate fixed-output hashes.
+rehash() {
+    nix run .#nixosConfigurations.workstation.pkgs.nix-update -- --flake --version=skip "$@"
+}
+
+if changed packages/gatus/default.nix; then
+    rehash gatus
+    nix build --no-link .#gatus
+fi
+if input_changed cly; then
+    rehash --no-src --override-filename modules/workstation/cly.nix nixosConfigurations.workstation.pkgs.cly
+    nix build --no-link .#nixosConfigurations.workstation.pkgs.cly
+fi
+if input_changed herdr-phone; then
+    rehash --no-src --override-filename modules/workstation/herdr-packages.nix -s web nixosConfigurations.workstation.pkgs.herdr-phone
+    nix build --no-link .#nixosConfigurations.workstation.pkgs.herdr-phone
+fi
+if input_changed tasks || input_changed bun2nix; then
+    src=$(nix eval --raw .#tasks.src.outPath)
+    # Use the public registry and resolve workspaces against the same locked source.
+    generated=$(mktemp)
+    {
+        echo 'source:'
+        nix run .#tasks.bun2nix -- --lock-file "$src/bun.lock" |
+            sed -E 's@https://orbit-flutter-af768sf2xs\.fbr\.land/npm/npm-proxy/@https://registry.npmjs.org/@g
+                    s@copyPathToStore \.(/[^;]+);@copyPathToStore (source + "\1");@'
+    } > "$generated"
+    mv "$generated" packages/tasks/bun.nix
+    nix build --no-link .#tasks
+fi
+
+# Release assets carry their hashes in the upstream API. Verify the resulting pins.
+if changed packages/codex/default.nix; then
+    nix build --no-link .#codex
+fi
+if changed packages/gortex/default.nix; then
+    nix build --no-link .#gortex
+fi
+if changed packages/tern/default.nix; then
+    nix build --no-link .#tern
+fi
+if changed modules/workstation/beads.nix; then
+    nix build --no-link .#nixosConfigurations.workstation.pkgs.beads
+fi
+if changed modules/workstation/herdr-packages.nix; then
+    nix build --no-link .#nixosConfigurations.workstation.pkgs.herdr
+fi
+
+# Check all host configurations even for input updates with no custom hash.
+if changed flake.lock; then
+    nix flake check --no-build --no-update-lock-file
+fi

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Validate the actual repository configuration and look up live releases, read-only.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+renovate-config-validator --strict --no-global renovate.json
+
+export LOG_FORMAT=json LOG_LEVEL=debug RENOVATE_USE_CLOUD_METADATA_SERVICES=false
+export OTEL_EXPORTER_OTLP_ENDPOINT=
+renovate --platform=local --dry-run=lookup |
+    jq -Rc 'fromjson? | select(.msg == "packageFiles with updates" or .level >= 40)' |
+    jq -ers --slurpfile lock flake.lock '
+        def require_all($want; $got):
+            ($want - $got | unique) as $missing |
+            if $missing == [] then . else error("Missing dependencies: \($missing)") end;
+
+        map(select(.level >= 40).msg) as $errors |
+        if $errors != [] then error($errors | join("\n")) else . end |
+        (.[0].config // error("No Renovate lookup results")) as $config |
+        [$config.regex[].deps[]] as $pins |
+        [$config.nix[].deps[] | select(.skipReason == null and (.warnings | length) == 0).depName] as $inputs |
+        [$lock[0] | .nodes[.root].inputs | to_entries[] |
+            select($lock[0].nodes[.value].locked.type == "github") | .key] as $github |
+        require_all($github + ["tasks", "cly", "herdr-phone"]; $inputs) |
+        require_all(["openai/codex", "gastownhall/beads", "herdrdev/herdr", "TwiN/gatus", "tern"];
+                    [$pins[].depName]) |
+        require_all(["gortex_linux_amd64.tar.gz", "gortex_linux_arm64.tar.gz"];
+                    [$pins[] | select(.depName == "zzet/gortex").packageName]) |
+        ($pins[] |
+            if .skipReason or (.warnings | length > 0) then
+                error("\(.depName): \(.skipReason // .warnings)")
+            elif .datasource != "github-releases" and
+                 any(.currentDigest, .updates[].newDigest; (. // "" | test("^[0-9a-f]{64}$") | not)) then
+                error("Missing SHA-256 for \(.depName)")
+            else
+                (if .depName == "zzet/gortex" then .packageName else .depName end) as $name |
+                "\($name) \(.currentValue)\(.updates | map(" -> " + .newValue) | join(""))"
+            end),
+        "Checked \($pins | length) release pins and \($github | length) GitHub flake inputs."
+    '
