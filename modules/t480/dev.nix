@@ -24,5 +24,6 @@
     pkgs.herdr
     (pkgs.callPackage ../../packages/tern { })
     (pkgs.callPackage ../../packages/gortex { })
+    (pkgs.callPackage ../../packages/tasks { })
   ];
 }
