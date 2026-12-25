@@ -29,7 +29,7 @@ jobs:
       github.event.inputs.target == 'all' ||
       github.event.inputs.target == '' ||
       github.event.inputs.target == 'gatus'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/deploy-node
@@ -46,7 +46,7 @@ jobs:
       github.event.inputs.target == 'all' ||
       github.event.inputs.target == '' ||
       github.event.inputs.target == 'foundry'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/deploy-node

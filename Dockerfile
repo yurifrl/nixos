@@ -1,4 +1,4 @@
-FROM nixos/nix
+FROM nixos/nix:2.36.1
 
 RUN echo "experimental-features = nix-command flakes" >> /etc/nix/nix.conf
 RUN echo "extra-platforms = x86_64-linux" >> /etc/nix/nix.conf
