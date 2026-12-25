@@ -9,6 +9,7 @@
     "lockFileMaintenance": {
       "enabled": true,
       "schedule": ["before 6am"],
+      "rebaseWhen": "behind-base-branch",
       "automerge": false
     }
   },
