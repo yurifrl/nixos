@@ -1,17 +1,16 @@
 # beads (bd): AI-agent issue tracker — pinned prebuilt upstream Linux release.
 # Same pattern as herdr: fetch the release tarball, extract the binary.
-# To update: bump version + hash (check github.com/gastownhall/beads/releases).
 { ... }:
 {
   nixpkgs.overlays = [
     (final: prev: {
-      beads = prev.stdenv.mkDerivation {
+      beads = prev.stdenv.mkDerivation rec {
         pname = "beads";
-        version = "1.2.2";
+        version = "1.4.2";
 
         src = prev.fetchurl {
-          url = "https://github.com/gastownhall/beads/releases/download/v1.2.2/beads_1.2.2_linux_amd64.tar.gz";
-          hash = "sha256-gUAJilHTuB1VSNHF5tsaLZkw5dFB7+Kkv/fQecTTIeg=";
+          url = "https://github.com/gastownhall/beads/releases/download/v${version}/beads_${version}_linux_amd64.tar.gz";
+          sha256 = "14b7d8edd3c45a1799f45bdfdfcf1a57dd85a83ec05432d9bcc8f4eb434d676b";
         };
 
         sourceRoot = ".";

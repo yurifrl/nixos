@@ -16,6 +16,15 @@
     nixos-hardware.url = "github:NixOS/nixos-hardware";
     deploy-rs.url = "github:serokell/deploy-rs";
     cly.url = "github:yurifrl/cly";
+    herdr-phone = {
+      url = "github:yurifrl/herdr-phone";
+      flake = false;
+    };
+    # tk features land on main before an upstream release.
+    tasks = {
+      url = "github:NSXBet/tasks/main";
+      flake = false;
+    };
     # Reproducibly builds tk from its Bun source and lockfile.
     bun2nix.url = "github:nix-community/bun2nix";
     bun2nix.inputs.nixpkgs.follows = "nixpkgs-t480";
@@ -33,8 +42,6 @@
     # to the newest. Used by modules/t480/rex.nix.
     rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
     rex.inputs.nixpkgs.follows = "nixpkgs-t480";
-    # (go.mod requires >= 1.25.8). Letting it use its own nixos-unstable pin means
-    # it always builds with the latest Go, instead of this host's pinned nixpkgs.
   };
 
   # Define the system configuration
@@ -57,8 +64,13 @@
         ] ++ extras;
       };
     in {
-    packages.x86_64-linux = import ./packages { 
-      pkgs = nixpkgs.legacyPackages.x86_64-linux; 
+    packages.x86_64-linux = import ./packages {
+      pkgs = import nixpkgs {
+        system = "x86_64-linux";
+        # Tern is part of the shared image. Keep package checks pure.
+        config.allowUnfreePredicate = pkg: nixpkgs.lib.getName pkg == "tern";
+      };
+      inherit inputs;
     };
 
     nixosConfigurations = {

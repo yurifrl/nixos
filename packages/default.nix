@@ -1,5 +1,5 @@
 # Custom package collection
-{ pkgs ? import <nixpkgs> {} }:
+{ pkgs ? import <nixpkgs> {}, inputs ? null }:
 
 {
   # Add your custom packages here
@@ -19,4 +19,11 @@
 
   # Gortex - code intelligence MCP server (static release tarball)
   gortex = pkgs.callPackage ./gortex {};
-} 
+
+  codex = pkgs.callPackage ./codex {};
+} // pkgs.lib.optionalAttrs (inputs != null) {
+  tasks = pkgs.callPackage ./tasks {
+    src = inputs.tasks;
+    bun2nix = inputs.bun2nix.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  };
+}

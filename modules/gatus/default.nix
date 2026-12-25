@@ -1,4 +1,7 @@
-{ config, pkgs, ... }:
+{ inputs, pkgs, ... }:
+let
+  gatus = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.gatus;
+in
 {
   # Fixed user/group
   users.users.gatus = {
@@ -10,7 +13,7 @@
   users.groups.gatus = {};
   
   # Ensure the package is installed
-  environment.systemPackages = [ pkgs.gatus ];
+  environment.systemPackages = [ gatus ];
   
   # Define the Gatus service
   systemd.services.gatus = {
@@ -27,7 +30,7 @@
     serviceConfig = {
       User = "gatus";
       Group = "gatus";
-      ExecStart = "${pkgs.gatus}/bin/gatus";
+      ExecStart = "${gatus}/bin/gatus";
       Restart = "on-failure";
       # More aggressive restart settings
       RestartSec = "10s";
@@ -50,4 +53,4 @@
       GATUS_CONFIG_PATH = ./config.yaml;
     };
   };
-} 
+}

@@ -2,13 +2,13 @@
 
 stdenvNoCC.mkDerivation rec {
   pname = "codex";
-  version = "0.179.0";
+  version = "0.180.0";
 
   # Keep the CLI and its sandbox, voice and code mode helpers in sync.
   src = fetchurl {
     name = "codex-package-${version}.tar.gz";
     url = "https://github.com/openai/codex/releases/download/rust-v${version}/codex-package-x86_64-unknown-linux-musl.tar.gz";
-    hash = "sha256-QVvdEVKZm21Uw2mG+48Lb88O1t/R/eq28xNyc88es88=";
+    sha256 = "2cb8bcc392ab7d5a18e767bbd7350fbd88d499ada25d6ba7baaf33dc10b70cb2";
   };
 
   nativeBuildInputs = [ installShellFiles ];

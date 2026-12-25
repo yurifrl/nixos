@@ -10,11 +10,10 @@ buildGoModule rec {
     owner = "TwiN";
     repo = "gatus";
     rev = "v${version}";
-    sha256 = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    hash = "sha256-ols3YIqrrpZk+aNc5o5mCtvS2YDkqhMsIrL57YA7pLo=";
   };
- 
-
-  vendorHash = null; # Let Nix compute the vendorHash
+  vendorHash = "sha256-/IfnwjAtBK0qlGQz7uqGzQ0nw7emW7jdptEMYoTMSoQ=";
+  subPackages = [ "." ];
 
   meta = with lib; {
     description = "Automated developer-oriented status page";
@@ -22,4 +21,4 @@ buildGoModule rec {
     license = licenses.asl20;
     mainProgram = "gatus";
   };
-} 
+}

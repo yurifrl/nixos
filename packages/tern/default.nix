@@ -15,14 +15,21 @@
 , webkitgtk_4_1
 }:
 
+let
+  # Pin the exact stable build, including rebuilds of the same version.
+  release = "1.0.4+20261224-172401-9f6b5a5";
+  sha256 = "a6196f84c3afc6de8edcef91eff8fe42ba6c2617cad81e2913e565900c3d497e";
+  parts = lib.splitString "+" release;
+  version = lib.head parts;
+  build = lib.last parts;
+in
 stdenv.mkDerivation {
   pname = "tern";
-  version = "1.0.4";
+  inherit version;
 
-  # Pin the build resolved by https://build.stencil.so/d/tern/latest/linux-x86_64.
   src = fetchurl {
-    url = "https://dl.stencil.so/builds/tern/20261224-172401-9f6b5a5/Tern-1.0.4-linux-x86_64.tar.gz";
-    hash = "sha256-phlvhMOvxt6O3O+R7/j+QrpsJhfK2B4pE+VlkAw9SX4=";
+    url = "https://dl.stencil.so/builds/tern/${build}/Tern-${version}-linux-x86_64.tar.gz";
+    inherit sha256;
   };
 
   nativeBuildInputs = [ autoPatchelfHook copyDesktopItems ];

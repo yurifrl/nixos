@@ -1,25 +1,20 @@
-{ lib, fetchFromGitHub, bun2nix }:
+{ lib, src, bun2nix }:
 
 let
-  source = fetchFromGitHub {
-    owner = "NSXBet";
-    repo = "tasks";
-    rev = "3194c703638f73731a8799d10286b21844c1d3d7";
-    hash = "sha256-CAA2PQUNOv024Nk9Vz49PrywjbPfRJfFNWI0TyNe4ms=";
-  };
-
+  manifest = builtins.fromJSON (builtins.readFile "${src}/package.json");
 in
 bun2nix.mkDerivation {
   pname = "tasks";
-  version = "0.7.1-unstable-20261225";
-
-  # Main is intentional: features such as `tk onboard` land there before an
-  # upstream release artifact is published.
-  src = source;
+  version = "${manifest.version}-unstable-${builtins.substring 0 8 src.lastModifiedDate}";
+  inherit src;
+  passthru.bun2nix = bun2nix;
 
   bunDeps = bun2nix.fetchBunDeps {
-    bunNix = ./bun.nix;
+    bunNix = import ./bun.nix src;
   };
+  # The CLI bundles directly from source. The optional lifecycle phase tries
+  # to chmod dependencies hard-linked from the read-only Nix store.
+  dontRunLifecycleScripts = true;
   module = "packages/cli/src/tk.ts";
 
   postInstall = ''

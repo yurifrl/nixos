@@ -7,17 +7,17 @@
 #                   (github.com/yurifrl/herdr-phone). The React PWA (web/) is
 #                   built with npm and embedded into the Go binary
 #                   (internal/webui/generated), exactly as `make build` does.
-{ ... }:
+{ inputs, ... }:
 {
   nixpkgs.overlays = [
     (final: prev: {
-      herdr = prev.stdenv.mkDerivation {
+      herdr = prev.stdenv.mkDerivation rec {
         pname = "herdr";
-        version = "0.8.0";
+        version = "0.9.5";
 
         src = prev.fetchurl {
-          url = "https://github.com/herdrdev/herdr/releases/download/v0.8.0/herdr-linux-x86_64";
-          hash = "sha256-uHLqfkD6LLF+hXrJtisb8m23tAPGIvXS8/WzX26azSg=";
+          url = "https://github.com/herdrdev/herdr/releases/download/v${version}/herdr-linux-x86_64";
+          sha256 = "14d9e8bc8b4a9e0118d77c32266f76d461f09b40342eb23752960bd89f59929d";
         };
 
         dontUnpack = true;
@@ -41,30 +41,15 @@
 
       herdr-phone =
         let
-          # The flake's pinned nixpkgs only ships Go up to 1.25, but herdr-phone's
-          # go.mod requires >= 1.26.5. Pin a scoped nixpkgs that has go_1_26 for the
-          # Go toolchain ONLY (the static CGO-free binary is self-contained), so the
-          # system nixpkgs is left untouched.
-          goPkgs = import
-            (builtins.fetchTarball {
-              url = "https://github.com/NixOS/nixpkgs/archive/b7c2ada94fe99c15b0dbcf4d11fd7850b957a436.tar.gz";
-              sha256 = "1hw875y585lkhygn09kcbmdgm58b0nb5k0d38qwlvfngprsnp2r0";
-            })
-            { system = prev.stdenv.hostPlatform.system; };
-
-          src = prev.fetchFromGitHub {
-            owner = "yurifrl";
-            repo = "herdr-phone";
-            rev = "a66207427fd31f3574e102784c3d0ae766571a49";
-            sha256 = "1ijwzrnmd8bik4rbas3qb8shmiv76hw0n8nyj9499aybxa2ljq94";
-          };
+          # flake.lock pins the fork and its source hash together.
+          src = inputs.herdr-phone;
+          version = (builtins.fromJSON (builtins.readFile "${src}/web/package.json")).version;
 
           # The PWA (web/) built to web/dist by `npm run build` (vite).
           web = prev.buildNpmPackage {
             pname = "herdr-phone-web";
-            version = "0.4.0";
-            inherit src;
-            sourceRoot = "${src.name}/web";
+            inherit version src;
+            sourceRoot = "source/web";
             npmDepsHash = "sha256-LP0TnkPND9Z8E777pNFZ3queGDyi/5rvRCKBlQU/wjM=";
             installPhase = ''
               runHook preInstall
@@ -73,11 +58,10 @@
             '';
           };
         in
-        # go.mod requires go >= 1.26.5; use the scoped nixpkgs' Go 1.26 toolchain.
-        (goPkgs.buildGoModule.override { go = goPkgs.go_1_26; }) {
+        prev.buildGoModule {
           pname = "herdr-phone";
-          version = "0.4.0";
-          inherit src;
+          inherit version src;
+          passthru.web = web; # Allows nix-update to refresh npmDepsHash with vendorHash.
           vendorHash = "sha256-2L33WDYMmZdDnjU8bx1WvqXMw3XWJleWMv/GENDw5dE=";
           subPackages = [ "cmd/herdr-phone" ];
           env.CGO_ENABLED = "0";

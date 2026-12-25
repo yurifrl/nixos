@@ -29,11 +29,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1797634698,
-        "narHash": "sha256-LDLlDNc3THJ5LRIaD3L9iI8TsDpLibG6unJYV0TeRIY=",
+        "lastModified": 1797869325,
+        "narHash": "sha256-0merr0fit7LNAn5TW7sVY7/a28zrXyQpgxijMwtmjYo=",
         "owner": "yurifrl",
         "repo": "cly",
-        "rev": "4953ea1fe67597a27f85f755f712176a3ef75e73",
+        "rev": "2631e2180130af7cdfe91f82d3a09700c98d7a50",
         "type": "github"
       },
       "original": {
@@ -114,6 +114,22 @@
       "original": {
         "owner": "numtide",
         "repo": "flake-utils",
+        "type": "github"
+      }
+    },
+    "herdr-phone": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1786585431,
+        "narHash": "sha256-JGFJherLq5RIkt4iCzg0Z8cKNVp4aLUymXGhVm3+XMY=",
+        "owner": "yurifrl",
+        "repo": "herdr-phone",
+        "rev": "a66207427fd31f3574e102784c3d0ae766571a49",
+        "type": "github"
+      },
+      "original": {
+        "owner": "yurifrl",
+        "repo": "herdr-phone",
         "type": "github"
       }
     },
@@ -320,6 +336,7 @@
         "bun2nix": "bun2nix",
         "cly": "cly",
         "deploy-rs": "deploy-rs",
+        "herdr-phone": "herdr-phone",
         "lightforge": "lightforge",
         "nixos-06cb-009a-fingerprint-sensor": "nixos-06cb-009a-fingerprint-sensor",
         "nixos-hardware": "nixos-hardware",
@@ -327,7 +344,8 @@
         "nixpkgs-lutris": "nixpkgs-lutris",
         "nixpkgs-sunshine": "nixpkgs-sunshine",
         "nixpkgs-t480": "nixpkgs-t480",
-        "rex": "rex"
+        "rex": "rex",
+        "tasks": "tasks"
       }
     },
     "systems": {
@@ -372,6 +390,23 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "tasks": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798223017,
+        "narHash": "sha256-CAA2PQUNOv024Nk9Vz49PrywjbPfRJfFNWI0TyNe4ms=",
+        "owner": "NSXBet",
+        "repo": "tasks",
+        "rev": "3194c703638f73731a8799d10286b21844c1d3d7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NSXBet",
+        "ref": "main",
+        "repo": "tasks",
         "type": "github"
       }
     },

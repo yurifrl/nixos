@@ -20,7 +20,7 @@ services:
     <<: *base_service
     entrypoint: bash
   gatus:
-    image: twinproduction/gatus
+    image: twinproduction/gatus:v5.38.0
     ports:
       - "8080:8080"
     volumes:
