@@ -15,6 +15,7 @@ tasks:
     desc: 🔁 Pull latest and nixos-rebuild switch for THIS host (git pull as you, switch via sudo)
     cmds:
       - git pull --ff-only
+      - ./scripts/check-tern-update
       # The t480 rebuilds the variant it is running (/etc/t480-variant, e.g.
       # t480-steam); other hosts use their hostname.
       - sudo nixos-rebuild switch --flake ".#$(cat /etc/t480-variant 2>/dev/null || hostname)"

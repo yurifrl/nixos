@@ -17,12 +17,12 @@
 
 stdenv.mkDerivation {
   pname = "tern";
-  version = "1.0.2";
+  version = "1.0.4";
 
   # Pin the build resolved by https://build.stencil.so/d/tern/latest/linux-x86_64.
   src = fetchurl {
-    url = "https://dl.stencil.so/builds/tern/20261222-113618-2d7f515/Tern-1.0.2-linux-x86_64.tar.gz";
-    hash = "sha256-NGXfcuDQF6ykElnilY/edklBXGs4fJDXm1Hfv5K0Bbo=";
+    url = "https://dl.stencil.so/builds/tern/20261224-172401-9f6b5a5/Tern-1.0.4-linux-x86_64.tar.gz";
+    hash = "sha256-phlvhMOvxt6O3O+R7/j+QrpsJhfK2B4pE+VlkAw9SX4=";
   };
 
   nativeBuildInputs = [ autoPatchelfHook copyDesktopItems ];
