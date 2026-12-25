@@ -396,11 +396,11 @@
     "tasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1798223017,
+        "lastModified": 1798228969,
         "narHash": "sha256-CAA2PQUNOv024Nk9Vz49PrywjbPfRJfFNWI0TyNe4ms=",
         "owner": "NSXBet",
         "repo": "tasks",
-        "rev": "3194c703638f73731a8799d10286b21844c1d3d7",
+        "rev": "6100e183c61ec4dc4640c16a70489a78d27adedd",
         "type": "github"
       },
       "original": {
