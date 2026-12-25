@@ -99,6 +99,7 @@
 
   environment.systemPackages = with pkgs; [
     google-chrome # stable Google Chrome; agent-browser drives it (./agent-browser.nix)
+    obsidian # Markdown knowledge base
     ghostty # terminal (Super+T)
     wofi # launcher (Super+Space)
     mako # notifications
