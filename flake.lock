@@ -208,17 +208,17 @@
     },
     "nixpkgs-lutris": {
       "locked": {
-        "lastModified": 1791478423,
-        "narHash": "sha256-BuiQ9ei3PjxAc9OgGoMZIw9VA4nkVUvnRrTiaIRbkrA=",
+        "lastModified": 1798225763,
+        "narHash": "sha256-DBqKuowmy7EEb4EWD5vegnHH0zfMT18aKcfilw/9i7A=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "d06395a79178570d94367940dd239b9af91c9838",
+        "rev": "0d29900d8b3db967dd54b1b7f41bdf26b812030c",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "d06395a79178570d94367940dd239b9af91c9838",
+        "rev": "0d29900d8b3db967dd54b1b7f41bdf26b812030c",
         "type": "github"
       }
     },
