@@ -54,6 +54,10 @@
 
   hardware.cpu.intel.updateMicrocode = true;
 
+  # Skip the inherited TrackPoint udev writes while testing PS/2 stalls.
+  # The kernel still detects the stick and its buttons with driver defaults.
+  hardware.trackpoint.enable = false;
+
   boot.extraModprobeConfig = ''
     # Allow manual fan tests while leaving normal cooling under firmware control.
     options thinkpad_acpi fan_control=1
