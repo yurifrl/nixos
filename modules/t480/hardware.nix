@@ -54,9 +54,12 @@
 
   hardware.cpu.intel.updateMicrocode = true;
 
-  # Allow manual fan tests while leaving normal cooling under firmware control.
   boot.extraModprobeConfig = ''
+    # Allow manual fan tests while leaving normal cooling under firmware control.
     options thinkpad_acpi fan_control=1
+
+    # Test the Synaptics pad over PS/2 after intermittent stalls on SMBus.
+    options psmouse synaptics_intertouch=0
   '';
 
   # nixos-hardware turns throttled on for the T480's old thermal-throttling
