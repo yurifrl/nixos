@@ -5,7 +5,7 @@
     # Sunshine v2026.914.233613 (GHSA-fp6g-27w5-489j high-severity Linux fix):
     # the host's pinned nixpkgs still ships 2025.924, so the stream host is
     # built from this dedicated pin (sunshine bumped @ 67d12d232 + darwin fix).
-    nixpkgs-sunshine.url = "github:NixOS/nixpkgs/5a58e4223f2b67e5e227577aa1f10e51b9e71104";
+    nixpkgs-sunshine.url = "github:NixOS/nixpkgs/1f76139c30f15bd77b43b45102037d210758a09c";
     # Lutris 0.5.22 (the host's pinned nixpkgs ships 0.5.19; Lutris itself
     # demands >= 0.5.22 for the Battle.net installer flows).
     nixpkgs-lutris.url = "github:NixOS/nixpkgs/5a58e4223f2b67e5e227577aa1f10e51b9e71104";
