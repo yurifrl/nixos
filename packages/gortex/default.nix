@@ -11,13 +11,13 @@ let
   release = {
     x86_64-linux = {
       asset = "gortex_linux_amd64.tar.gz";
-      version = "0.64.14";
-      sha256 = "b7afa946a6411108de6edcc61a614b93078d8aa1a891c6582d90a69b4e391ff9";
+      version = "0.64.16";
+      sha256 = "077c757b5b045db6133bcd28504f6fd81e852afcb497fc84eebf7036a4af4153";
     };
     aarch64-linux = {
       asset = "gortex_linux_arm64.tar.gz";
-      version = "0.64.14";
-      sha256 = "a107140a50ef0e82834bca8764dc1edb61c00e8febfe884110846c12d60afdd4";
+      version = "0.64.16";
+      sha256 = "dbf043992e8c6ce585f3e2781da1b425e08d243700c586db2d3b3366fe9ab310";
     };
   }.${stdenv.hostPlatform.system} or (throw "gortex: unsupported system ${stdenv.hostPlatform.system}");
 in

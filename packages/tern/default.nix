@@ -17,8 +17,8 @@
 
 let
   # Pin the exact stable build, including rebuilds of the same version.
-  release = "1.0.4+20261224-172401-9f6b5a5";
-  sha256 = "a6196f84c3afc6de8edcef91eff8fe42ba6c2617cad81e2913e565900c3d497e";
+  release = "1.0.7+20261229-042324-e66a2e0";
+  sha256 = "b785dba718aa350cc7c2526124dd524a835c8f6735363b822bfdb25bdfa3bd32";
   parts = lib.splitString "+" release;
   version = lib.head parts;
   build = lib.last parts;
