@@ -6,11 +6,11 @@
     (final: prev: {
       beads = prev.stdenv.mkDerivation rec {
         pname = "beads";
-        version = "1.5.0";
+        version = "1.5.1";
 
         src = prev.fetchurl {
           url = "https://github.com/gastownhall/beads/releases/download/v${version}/beads_${version}_linux_amd64.tar.gz";
-          sha256 = "a228b6b53687bc4cf20b4af9b6519d8dec2e0032ca22715f6f9a1a0bdcccaffb";
+          sha256 = "c9558741cf49a18d33d386c2fe1164a996756d2e8d3a4b29f49de14db1ba74db";
         };
 
         sourceRoot = ".";
