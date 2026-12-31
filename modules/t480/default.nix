@@ -67,6 +67,7 @@ in
     vim
     mise
     curl
+    lsof # chromedev (dotfiles) finds the debug port's Chrome with it
     jq
     ripgrep
     silver-searcher-ng # ag: maintained The Silver Searcher fork
