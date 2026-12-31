@@ -71,14 +71,6 @@
   # Key: the extension's ID (about:debugging lists it for installed ones).
   programs.firefox = {
     enable = true;
-    # Touchpad scroll as far as the compositor says, as the curve in DotFiles
-    # touchpad/ expects. The default 40 is 4x that (GTK divides Wayland scroll
-    # values by 10). autoConfig because Firefox's Preferences policy rejects
-    # `apz.` prefs. Float prefs are strings.
-    autoConfig = ''
-      // touchpad scroll distance
-      defaultPref("apz.gtk.pangesture.pixel_delta_mode_multiplier", "10.0");
-    '';
     policies.ExtensionSettings = {
       # 1Password; unlocks through the desktop app below.
       "{d634138d-c276-4fc8-924b-40a0ea21d284}" = {
