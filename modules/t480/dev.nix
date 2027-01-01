@@ -18,5 +18,6 @@
     (pkgs.callPackage ../../packages/tern { })
     (pkgs.callPackage ../../packages/gortex { })
     inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.tasks
+    inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.duccs
   ];
 }

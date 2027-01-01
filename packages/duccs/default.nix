@@ -15,6 +15,15 @@ let
       lib.attrValues (lib.importJSON "${src}/plugins/coding/toolchains.lock.json").packages
     ))
   );
+
+  # Native packages come in one build per platform, and the lock lists them all.
+  # Bun installs only this machine's, so skip downloading the others (over 1 GB).
+  isForeign = name:
+    builtins.match ".*-(darwin|win32|android|freebsd|openharmony|linux-(arm|ppc64|riscv64|s390x)|linux-x64-musl).*" name != null;
+  allPackages = import ./bun.nix src;
+  bunNix = lib.setFunctionArgs
+    (args: lib.filterAttrs (name: _: !isForeign name) (allPackages args))
+    (lib.functionArgs allPackages);
 in
 bun2nix.mkDerivation {
   pname = "ducc";
@@ -23,7 +32,7 @@ bun2nix.mkDerivation {
   passthru.bun2nix = bun2nix;
 
   bunDeps = bun2nix.fetchBunDeps {
-    bunNix = import ./bun.nix src;
+    inherit bunNix;
     overrides = bun2nix.patchedDependenciesToOverrides {
       patchedDependencies = lib.mapAttrs (_: patch: "${src}/${patch}") manifest.patchedDependencies;
     };

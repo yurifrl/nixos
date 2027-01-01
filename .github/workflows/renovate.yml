@@ -32,7 +32,7 @@ jobs:
         id: hashes
         shell: bash
         run: |
-          files=(packages/gatus/default.nix packages/tasks/bun.nix
+          files=(packages/gatus/default.nix packages/tasks/bun.nix packages/duccs/bun.nix
                  modules/workstation/cly.nix modules/workstation/herdr-packages.nix)
           git diff --quiet -- "${files[@]}" && exit 0
           # A regenerated bun.nix can exceed the runner's environment variable limit.
@@ -57,7 +57,7 @@ jobs:
           BRANCH: ${{ github.head_ref }}
         run: |
           printf '%s' "$PATCH" | base64 --decode | gzip -dc | git apply --index \
-            --include=packages/gatus/default.nix --include=packages/tasks/bun.nix \
+            --include=packages/gatus/default.nix --include=packages/tasks/bun.nix --include=packages/duccs/bun.nix \
             --include=modules/workstation/cly.nix --include=modules/workstation/herdr-packages.nix
           test -z "$(git diff --cached --summary)"
           git diff --cached --exit-code \
