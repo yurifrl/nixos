@@ -63,6 +63,7 @@ in
     git
     gh
     delta # git pager (core.pager = delta in the dotfiles .gitconfig)
+    lazygit # git TUI (config in the dotfiles: ~/.config/lazygit/config.yml)
     neovim
     vim
     mise
