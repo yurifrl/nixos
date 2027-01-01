@@ -65,11 +65,11 @@
     "duccs": {
       "flake": false,
       "locked": {
-        "lastModified": 1798821874,
-        "narHash": "sha256-00PEYc73NSPUic3MQIrhJvSokO/kzTYjaQFtLWY7+mI=",
+        "lastModified": 1798843643,
+        "narHash": "sha256-WvkrTOtUnlXVXUcEdt7fh4SyCj/NcxaM7gxOQu411Vc=",
         "owner": "yurifrl",
         "repo": "duccs",
-        "rev": "f764abcb7dc13881f019ae1a49060c1ed7fdda02",
+        "rev": "fc1c084dae1db35dbf9668b129ca2c3aaaa67ed6",
         "type": "github"
       },
       "original": {
