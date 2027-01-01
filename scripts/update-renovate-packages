@@ -37,16 +37,21 @@ if input_changed herdr-phone; then
 fi
 # Regenerate a Bun package's dependency list from its locked source.
 update_bun() {
-    local src generated
+    local src lock generated
     src=$(nix eval --raw ".#$1.src.outPath")
+    # bun2nix refuses version 2 locks, though it reads nothing that version changed.
+    # Drop this once nix-community/bun2nix#110 is released.
+    lock=$(mktemp)
+    sed 's/"lockfileVersion": 2,/"lockfileVersion": 1,/' "$src/bun.lock" > "$lock"
     # Use the public registry and resolve workspaces against the same locked source.
     generated=$(mktemp)
     {
         echo 'source:'
-        nix run ".#$1.bun2nix" -- --lock-file "$src/bun.lock" |
+        nix run ".#$1.bun2nix" -- --lock-file "$lock" |
             sed -E 's@https://orbit-flutter-af768sf2xs\.fbr\.land/npm/npm-proxy/@https://registry.npmjs.org/@g
                     s@copyPathToStore \.(/[^;]+);@copyPathToStore (source + "\1");@'
     } > "$generated"
+    rm "$lock"
     mv "$generated" "packages/$1/bun.nix"
     nix build --no-link ".#$1"
 }
