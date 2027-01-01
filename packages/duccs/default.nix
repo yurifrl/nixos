@@ -31,6 +31,9 @@ bun2nix.mkDerivation {
   inherit src;
   passthru.bun2nix = bun2nix;
 
+  # `core` is the same release around the program the desktop app starts.
+  outputs = [ "out" "core" ];
+
   bunDeps = bun2nix.fetchBunDeps {
     inherit bunNix;
     overrides = bun2nix.patchedDependenciesToOverrides {
@@ -50,6 +53,7 @@ bun2nix.mkDerivation {
     runHook preBuild
     bun scripts/build-web.ts --offline
     bun scripts/build-cli.ts
+    DUCK_CORE_OUT=dist/core bun scripts/build-core.ts
     runHook postBuild
   '';
 
@@ -59,6 +63,7 @@ bun2nix.mkDerivation {
     mkdir -p "$out/bin" "$out/lib"
     cp -a dist/cli/releases/* "$out/lib/ducc"
     ln -s ../lib/ducc/ducc "$out/bin/ducc"
+    cp -a dist/core/releases/* "$core"
     runHook postInstall
   '';
 

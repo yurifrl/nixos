@@ -21,7 +21,7 @@
   gortex = pkgs.callPackage ./gortex {};
 
   codex = pkgs.callPackage ./codex {};
-} // pkgs.lib.optionalAttrs (inputs != null) {
+} // pkgs.lib.optionalAttrs (inputs != null) (rec {
   tasks = pkgs.callPackage ./tasks {
     src = inputs.tasks;
     bun2nix = inputs.bun2nix.packages.${pkgs.stdenv.hostPlatform.system}.default;
@@ -30,4 +30,5 @@
     src = inputs.duccs;
     bun2nix = inputs.bun2nix.packages.${pkgs.stdenv.hostPlatform.system}.default;
   };
-}
+  duccs-desktop = pkgs.callPackage ./duccs/desktop.nix { inherit duccs; };
+})

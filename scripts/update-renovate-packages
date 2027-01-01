@@ -61,6 +61,9 @@ for package in tasks duccs; do
         update_bun "$package"
     fi
 done
+if input_changed duccs; then
+    nix build --no-link .#duccs-desktop
+fi
 
 # Release assets carry their hashes in the upstream API. Verify the resulting pins.
 if changed packages/codex/default.nix; then
