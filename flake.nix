@@ -25,7 +25,12 @@
       url = "github:NSXBet/tasks/main";
       flake = false;
     };
-    # Reproducibly builds tk from its Bun source and lockfile.
+    # DUCCS is built from main: it has no published release to package.
+    duccs = {
+      url = "github:yurifrl/duccs/main";
+      flake = false;
+    };
+    # Reproducibly builds tk and DUCCS from their Bun source and lockfile.
     bun2nix.url = "github:nix-community/bun2nix";
     bun2nix.inputs.nixpkgs.follows = "nixpkgs-t480";
     # Driver for the t480 fingerprint reader (06cb:009a), used by

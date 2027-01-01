@@ -62,6 +62,23 @@
         "type": "github"
       }
     },
+    "duccs": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798820533,
+        "narHash": "sha256-IUrDQ8y9L6sqJg5W/xvdpl0PXbAOVWDxtEnYJRa6V4g=",
+        "owner": "yurifrl",
+        "repo": "duccs",
+        "rev": "cf9c619854356b3db63ec86340b1a674127890e8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "yurifrl",
+        "ref": "main",
+        "repo": "duccs",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -336,6 +353,7 @@
         "bun2nix": "bun2nix",
         "cly": "cly",
         "deploy-rs": "deploy-rs",
+        "duccs": "duccs",
         "herdr-phone": "herdr-phone",
         "lightforge": "lightforge",
         "nixos-06cb-009a-fingerprint-sensor": "nixos-06cb-009a-fingerprint-sensor",
