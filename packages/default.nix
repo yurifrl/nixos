@@ -26,4 +26,8 @@
     src = inputs.tasks;
     bun2nix = inputs.bun2nix.packages.${pkgs.stdenv.hostPlatform.system}.default;
   };
+  duccs = pkgs.callPackage ./duccs {
+    src = inputs.duccs;
+    bun2nix = inputs.bun2nix.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  };
 }
