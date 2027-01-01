@@ -26,9 +26,14 @@ tasks:
     cmds:
       - git pull --ff-only
       - nix flake update
+      # Packages built from an input (tk, DUCCS, cly, herdr-phone) pin that
+      # source's dependencies in the repo: refresh them for the new lock, as
+      # the Renovate check does on a pull request.
+      - nix shell nixpkgs#jq -c scripts/update-renovate-packages HEAD
       - |
         if ! git diff --quiet flake.lock; then
-          git add flake.lock
+          git add flake.lock packages/tasks/bun.nix packages/duccs/bun.nix \
+            modules/workstation/cly.nix modules/workstation/herdr-packages.nix
           git commit -m "chore: update flake inputs"
           git push origin HEAD
         fi
